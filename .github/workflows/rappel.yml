@@ -1,0 +1,19 @@
+name: Rappel quotidien
+on:
+  schedule:
+    - cron: "0 5 * * *"   # 7h00 heure d'Israël (hiver), 8h00 en été
+  workflow_dispatch: {}
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save web-push@3
+      - run: node scripts/push.js
+        env:
+          VAPID_PUBLIC: ${{ secrets.VAPID_PUBLIC }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          PUSH_SUBS: ${{ secrets.PUSH_SUBS }}

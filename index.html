@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shas en Clair</title>
+<meta name="description" content="Le Talmud de Babylone daf par daf, résumé en 5 à 10 minutes de lecture, pour débutants.">
+<meta name="theme-color" content="#1b2b4b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Shas en Clair">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="icons/icon-512.png">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<div id="prog" aria-hidden="true"></div>
+<header class="top">
+  <a class="brand" href="#accueil" aria-label="Shas en Clair, accueil"><span class="mark" aria-hidden="true">ש</span><span>Shas en Clair</span></a>
+  <nav class="nav" aria-label="Navigation principale">
+    <a href="#accueil" data-r="accueil">Traités</a>
+    <a href="#hazara" data-r="hazara">Hazara</a>
+    <a href="#recherche" data-r="recherche">Chercher</a>
+    <a href="#telecharger" data-r="telecharger">Télécharger</a>
+    <a href="#avis" data-r="avis">Votre avis</a>
+  </nav>
+  <div class="tools">
+    <button id="bAm" class="ic" type="button" aria-label="Réduire le texte">A−</button>
+    <button id="bAp" class="ic" type="button" aria-label="Agrandir le texte">A+</button>
+    <button id="bTh" class="ic" type="button" aria-label="Changer de thème"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5a6.5 6.5 0 0 0 0 13z" fill="currentColor"/></svg></button>
+  </div>
+</header>
+<main id="contenu" tabindex="-1"><p class="loading">Chargement…</p></main>
+<footer class="foot">
+  <div>Shas en Clair · Talmud de Babylone résumé daf par daf</div>
+  <div><a href="#apropos">À propos et fiabilité</a> · <a href="#telecharger">Télécharger</a> · <a href="#avis">Donner votre avis</a></div>
+</footer>
+<div id="modal" class="modal" hidden></div>
+<script src="config.js"></script>
+<script src="data/meta.js"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
