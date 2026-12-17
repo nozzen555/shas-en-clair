@@ -162,7 +162,8 @@ function K(m,n){return m.slug+"-"+n}
 var SEF={berakhot:"Berakhot",chabbat:"Shabbat",erouvin:"Eruvin",pessahim:"Pesachim",yoma:"Yoma",souka:"Sukkah",beitsa:"Beitzah","roch-hachana":"Rosh_Hashanah",taanit:"Taanit",meguila:"Megillah","moed-katan":"Moed_Katan",haguiga:"Chagigah",yevamot:"Yevamot",ketoubot:"Ketubot",nedarim:"Nedarim",nazir:"Nazir",sotah:"Sotah",gittin:"Gittin",kidouchin:"Kiddushin","baba-kama":"Bava_Kamma","baba-metsia":"Bava_Metzia","baba-batra":"Bava_Batra",sanhedrin:"Sanhedrin",makot:"Makkot",chevouot:"Shevuot","avoda-zara":"Avodah_Zarah",horayot:"Horayot",zevahim:"Zevachim",menahot:"Menachot",houlin:"Chullin",bekhorot:"Bekhorot",arakhin:"Arakhin",temoura:"Temurah",keritot:"Keritot",meila:"Meilah",tamid:"Tamid",nida:"Niddah"};
 function sefUrl(slug,n){return "https://www.sefaria.org/"+(SEF[slug]||slug)+"."+n+"a?lang=he"}
 var stars=store.get("stars",{}),hz=store.get("hz",{});
-var IVL=[7,1,1,7,14,30];/* jours avant la prochaine hazara selon la note */
+var PRESETS={intensif:["Intensif",[3,1,1,3,7,14]],standard:["Standard",[7,1,1,7,14,30]],leger:["Léger",[14,2,3,14,30,60]]};
+var IVL=store.get("ivl",PRESETS.standard[1]);/* jours avant la prochaine hazara selon la note */
 function starRow(k){var v=stars[k]||0,h='<div class="stars" data-sk="'+k+'" role="radiogroup" aria-label="Ma compréhension">';for(var i=1;i<=5;i++)h+='<button type="button" class="st'+(i<=v?" on":"")+'" data-st="'+i+'" aria-label="'+i+' étoile'+(i>1?"s":"")+'">★</button>';return h+"</div>"}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-st]");if(!b)return;var row=b.closest("[data-sk]"),k=row.dataset.sk,v=+b.dataset.st;stars[k]=v;store.set("stars",stars);row.querySelectorAll("[data-st]").forEach(function(x){x.classList.toggle("on",+x.dataset.st<=v)})});
 function lastSeen(k){return Math.max(hz[k]||0,rts[k]&&rts[k]>1e9?rts[k]:0)}
@@ -420,13 +421,25 @@ function viewDownload(){
   var bo=$("#bOff");if(bo)bo.onclick=function(){offline(bo,$("#offS"))};
 }
 function offline(btn,out){
-  btn.disabled=true;var urls=["./","index.html","style.css?v=1","app.js?v=1","config.js","data/meta.js","manifest.webmanifest","icons/icon-192.png"].concat(META.map(function(m){return "data/"+m.slug+".js"}));
+  btn.disabled=true;var urls=["./","index.html","style.css?v=2","app.js?v=2","config.js","data/meta.js","manifest.webmanifest","icons/icon-192.png"].concat(META.map(function(m){return "data/"+m.slug+".js"}));
   caches.open("shasclair-v1").then(function(c){var i=0,fail=0;
     (function next(){if(i>=urls.length){out.textContent=fail?"Terminé, "+fail+" fichier(s) manquant(s). Réessayez.":"Terminé : lecture hors ligne disponible.";btn.disabled=false;return}
       out.textContent="Téléchargement "+(i+1)+" sur "+urls.length+"…";
       c.add(urls[i++]).catch(function(){fail++}).then(next)})()}).catch(function(){out.textContent="Le navigateur refuse le stockage hors ligne.";btn.disabled=false});
 }
 
+function hzSettings(){
+  var lab=["Sans note","★","★★","★★★","★★★★","★★★★★"],cur=JSON.stringify(IVL),pre=Object.keys(PRESETS).map(function(k){return '<button type="button" class="chip'+(JSON.stringify(PRESETS[k][1])===cur?" on":"")+'" data-hp="'+k+'">'+PRESETS[k][0]+"</button>"}).join("");
+  return '<details class="hzset"><summary>Mon style de Hazara</summary><p>Choisis un rythme tout prêt, ou règle toi-même après combien de jours chaque daf revient.</p><div class="chips">'+pre+'</div><div class="hzgrid">'+lab.map(function(l,i){return '<label><span>'+l+'</span><input type="number" min="1" max="365" value="'+IVL[i]+'" data-hi="'+i+'"> j</label>'}).join("")+"</div></details>"}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-hp]");if(!b)return;IVL=PRESETS[b.dataset.hp][1].slice();store.set("ivl",IVL);viewHazara();var d=$(".hzset");if(d)d.open=true});
+document.addEventListener("change",function(e){var i=e.target.dataset&&e.target.dataset.hi;if(i==null)return;var v=Math.max(1,Math.min(365,parseInt(e.target.value,10)||1));IVL=IVL.slice();IVL[+i]=v;store.set("ivl",IVL);viewHazara();var d=$(".hzset");if(d)d.open=true});
+function viewShare(){
+  navOn("partager");setTc("");document.title="Partager · Shas en Clair";prog.style.width="0";
+  var u=location.origin+location.pathname;
+  setMain('<div class="page"><h1>Partager l’application</h1><p>Fais découvrir Shas en Clair : le Talmud daf par daf, expliqué en français en 5 à 10 minutes.</p><p><button class="btn" id="bSh" type="button">Partager le lien</button></p><input id="cpy" readonly value="'+esc(u)+'" style="width:100%"><p class="note" style="margin-left:0">Sur iPhone, la personne ouvre le lien dans Safari, touche Partager puis « Sur l’écran d’accueil » pour installer l’application.</p></div>');
+  $("#bSh").onclick=function(){var b=this,t={title:"Shas en Clair",text:"Le Talmud daf par daf, expliqué en français en quelques minutes :",url:u};
+    if(navigator.share)navigator.share(t).catch(function(){});else try{navigator.clipboard.writeText(u).then(function(){b.textContent="Lien copié ✓"},function(){$("#cpy").select()})}catch(e){$("#cpy").select()}};
+}
 function viewHazara(){
   navOn("hazara");setTc("");document.title="Hazara · Shas en Clair";prog.style.width="0";
   var f=store.get("hzf","due"),all=hzList(),end=startOfToday()+864e5,list;
@@ -435,7 +448,7 @@ function viewHazara(){
   var cnt=function(fn){return all.filter(fn).length};
   var up=[1,2,3,4,5,6,7].map(function(d){var a=end+(d-1)*864e5,b=a+864e5,c=all.filter(function(x){return x.due>=a&&x.due<b}).length,dt=new Date(a);return '<li><b>'+c+'</b><span>'+["dim","lun","mar","mer","jeu","ven","sam"][dt.getDay()]+" "+dt.getDate()+"</span></li>"}).join("");
   var tabs=[["due","À réviser aujourd’hui ("+cnt(function(x){return x.due<end})+")"],["2","1–2 étoiles"],["3","3 étoiles et moins"],["all","Tous ("+all.length+")"]].map(function(t){return '<button type="button" class="chip'+(f===t[0]?" on":"")+'" data-hf="'+t[0]+'">'+t[1]+"</button>"}).join("");
-  setMain('<div class="hzwrap"><h1>Hazara</h1><p class="fsub">Les « À retenir » des dafim que tu as étudiés, pour réviser vite. Ceux que tu as le moins bien compris reviennent plus souvent : 1–2 étoiles le lendemain, 3 étoiles après 7 jours, 4 étoiles après 14 jours, 5 étoiles après 30 jours.</p><ul class="hzcal" aria-label="Les 7 prochains jours">'+up+'</ul><div class="chips">'+tabs+'</div><div id="hzl">'+(list.length?'<p class="loading">Chargement…</p>':'<p>Rien à réviser ici pour l’instant.</p>')+"</div></div>");
+  setMain('<div class="hzwrap"><h1>Hazara</h1><p class="fsub">Les « À retenir » des dafim que tu as étudiés, pour réviser vite. Chaque daf revient après un nombre de jours qui dépend de ta note.</p>'+hzSettings()+'<ul class="hzcal" aria-label="Les 7 prochains jours">'+up+'</ul><div class="chips">'+tabs+'</div><div id="hzl">'+(list.length?'<p class="loading">Chargement…</p>':'<p>Rien à réviser ici pour l’instant.</p>')+"</div></div>");
   main.querySelectorAll("[data-hf]").forEach(function(b){b.onclick=function(){store.set("hzf",b.dataset.hf);viewHazara()}});
   if(!list.length)return;
   list=list.slice(0,60);
@@ -471,6 +484,7 @@ function route(){
   if(hsh==="avis")return viewAvis();
   if(hsh==="apropos")return viewAbout();
   if(hsh==="hazara")return viewHazara();
+  if(hsh==="partager")return viewShare();
   mt=/^jesuis-([a-z-]+?)-(\d+)$/.exec(hsh);
   if(mt&&bySlug[mt[1]]){var jm=bySlug[mt[1]],jn=+mt[2];if(jn>=jm.first&&jn<=jm.last){for(var q=jm.first;q<jn;q++){var kk=jm.slug+"-"+q;if(!read[kk]){read[kk]=1;rts[kk]=q}}store.set("read",read);store.set("rts",rts);store.set("last",{slug:jm.slug,n:jn});history.replaceState(null,"","#"+jm.slug+"-"+jn);return route()}}
   if(hsh==="suite"){var nx=nextDaf();if(nx){history.replaceState(null,"","#"+nx);return route()}return viewHome()}
