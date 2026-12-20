@@ -152,7 +152,7 @@ function caps(){if(capP)return capP;
 function san(t){return esc(String(t)).replace(/&lt;(\/?)(b|i)&gt;/g,"<$1$2>").replace(/&lt;br\s*\/?&gt;/g,"<br>")}
 function md(t){return esc(t).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/^#+\s*/gm,"").replace(/^[-•]\s+/gm,"• ").replace(/\n/g,"<br>")}
 function rid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
-function dbGet(path){if(!DB)return Promise.resolve(null);return DB.doc(path).get().then(function(x){return x.exists?x.data():null},function(){return null})}
+function dbGet(path){if(!DB)return Promise.resolve(null);return Promise.race([DB.doc(path).get().then(function(x){return x.exists?x.data():null},function(){return null}),new Promise(function(r){setTimeout(function(){r(null)},8000)})])}
 function dbSet(path,data){if(!DB)return Promise.resolve(false);return DB.doc(path).set(data).then(function(){return true},function(){return false})}
 function errMsg(e){return {not_granted:"Vous n’avez pas autorisé l’IA pour cette page.",rate_limited:"Trop de demandes en même temps. Réessayez dans un moment.",cancelled:"Arrêté.",prompt_too_large:"La demande est trop longue.",refused:"L’IA n’a pas pu répondre à cette demande."}[e&&e.code]||"La réponse n’a pas pu être obtenue. Réessayez plus tard."}
 function loadEN(slug){return new Promise(function(res,rej){window.EN=window.EN||{};if(EN[slug])return res(EN[slug]);var s=document.createElement("script");s.src="data/en/"+slug+".js";s.onload=function(){EN[slug]?res(EN[slug]):rej()};s.onerror=rej;document.head.appendChild(s)})}
@@ -175,7 +175,7 @@ function hzDue(){var end=startOfToday()+864e5;return hzList().filter(function(x)
 function aiSetup(m,n,d){
   var zone=$("#daffull");
   caps().then(function(){
-    if(!AI)return;
+    if(!AI){main.querySelectorAll(".aib").forEach(function(b){b.hidden=false;b.onclick=noAI});return}
     main.querySelectorAll(".aib").forEach(function(b){b.hidden=false;b.onclick=function(){var i=+b.dataset.ai,sec=d.secs[i];
       aiOpen(m,n,d,{q:"Explique-moi plus clairement et plus en détail cette partie du daf : « "+plain(sec[0])+" ».\n\nTexte de cette partie :\n"+plain(sec[1].map(function(x){return typeof x==="string"?x:(x[0]==="box"?x[1]:x.join(" ; "))}).join("\n")),label:"Mieux comprendre : "+plain(sec[0]).replace(/^\d+\.\s*/,""),cache:"expl/"+K(m,n)+"-s"+i})}});
     var box=$("#aiask");box.hidden=false;
@@ -204,6 +204,9 @@ function qaLoad(m,n){
     },function(){})});
 }
 
+var ART="https://claude.ai/artifact/KpGoHQ1b7ayRuh1LUzRj24";
+function noAI(){var inClaude=!!(window.claude&&window.claude.use);
+  modal('<h3>✦ Mieux comprendre</h3><p>'+(inClaude?"Les explications par l’IA demandent d’être connecté à un compte claude.ai (gratuit). Connectez-vous, puis rechargez la page.":"Les explications par l’IA fonctionnent sur la version en ligne du site, ouverte depuis claude.ai avec un compte connecté.")+'</p><div class="mrow">'+(inClaude?"":'<a class="btn" href="'+ART+location.hash+'" target="_blank" rel="noopener">Ouvrir ce daf sur claude.ai</a>')+'<button class="btn alt" id="mx" type="button">Fermer</button></div>');$("#mx").onclick=closeModal}
 function aiOpen(m,n,d,o){
   var ctx=AIRULES+"\n\nVoici la synthèse en français du daf "+n+" du traité "+m.name+" (Talmud de Babylone) :\n<<<\n"+dafText(d)+"\n>>>\n\n";
   var turns=[{role:"user",content:ctx+"Demande du lecteur : "+o.q}],ctl=null,first=true;
@@ -222,7 +225,7 @@ function aiOpen(m,n,d,o){
   function start(){
     if(!o.cache||!DB)return ask();
     var a=bubble("aia","Recherche d’une explication déjà enregistrée…");
-    dbGet(o.cache).then(function(v){if(v&&v.a){fmt(a,v.a);first=false;turns.push({role:"assistant",content:v.a});var nb=bubble("ainote","Explication déjà demandée par un lecteur. Vous pouvez poser une question de suite.");
+    dbGet(o.cache).then(function(v){if(v&&v.a&&(!v.q||v.q===o.q.slice(0,2000))){fmt(a,v.a);first=false;turns.push({role:"assistant",content:v.a});var nb=bubble("ainote","Explication déjà demandée par un lecteur. Vous pouvez poser une question de suite.");
         if(OWNER){var rb=document.createElement("button");rb.className="lnk";rb.type="button";rb.textContent="Refaire cette explication";rb.onclick=function(){out.innerHTML="";turns=turns.slice(0,1);first=true;ask()};nb.appendChild(document.createTextNode(" "));nb.appendChild(rb)}}
       else{out.removeChild(a);ask()}})}
   start();
@@ -421,7 +424,7 @@ function viewDownload(){
   var bo=$("#bOff");if(bo)bo.onclick=function(){offline(bo,$("#offS"))};
 }
 function offline(btn,out){
-  btn.disabled=true;var urls=["./","index.html","style.css?v=2","app.js?v=2","config.js","data/meta.js","manifest.webmanifest","icons/icon-192.png"].concat(META.map(function(m){return "data/"+m.slug+".js"}));
+  btn.disabled=true;var urls=["./","index.html","style.css?v=2","app.js?v=3","config.js","data/meta.js","manifest.webmanifest","icons/icon-192.png"].concat(META.map(function(m){return "data/"+m.slug+".js"}));
   caches.open("shasclair-v1").then(function(c){var i=0,fail=0;
     (function next(){if(i>=urls.length){out.textContent=fail?"Terminé, "+fail+" fichier(s) manquant(s). Réessayez.":"Terminé : lecture hors ligne disponible.";btn.disabled=false;return}
       out.textContent="Téléchargement "+(i+1)+" sur "+urls.length+"…";
