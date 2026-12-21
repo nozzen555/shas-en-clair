@@ -121,6 +121,7 @@ function viewDaf(m,n){
     $("#bFix").onclick=function(){fixModal(m,n)};
     aiSetup(m,n,d);
     lisSetup(m,n,d);
+    pkSetup(m,n,d);
     $("#bShare").onclick=function(){var u=location.href;try{navigator.clipboard.writeText(u).then(function(){toast("Lien copié")},function(){showCopy(u)})}catch(e){showCopy(u)}};
   }).catch(function(){setMain('<p>Impossible de charger ce traité. Vérifiez votre connexion puis <a href="">réessayez</a>.</p>')});
 }
@@ -421,7 +422,7 @@ function viewDownload(){
   var bo=$("#bOff");if(bo)bo.onclick=function(){offline(bo,$("#offS"))};
 }
 function offline(btn,out){
-  btn.disabled=true;var urls=["./","index.html","style.css?v=2","app.js?v=2","config.js","data/meta.js","manifest.webmanifest","icons/icon-192.png"].concat(META.map(function(m){return "data/"+m.slug+".js"}));
+  btn.disabled=true;var urls=["./","index.html","style.css?v=3","app.js?v=3","config.js","data/meta.js","manifest.webmanifest","icons/icon-192.png"].concat(META.map(function(m){return "data/"+m.slug+".js"}));
   caches.open("shasclair-v1").then(function(c){var i=0,fail=0;
     (function next(){if(i>=urls.length){out.textContent=fail?"Terminé, "+fail+" fichier(s) manquant(s). Réessayez.":"Terminé : lecture hors ligne disponible.";btn.disabled=false;return}
       out.textContent="Téléchargement "+(i+1)+" sur "+urls.length+"…";
@@ -475,6 +476,96 @@ function viewAbout(){
   '<p class="note" style="margin-left:0">Ces résumés servent à étudier et à comprendre. Pour une décision de halakha pratique, consultez un rav.</p></div>');
 }
 
+/* Mes passages : garder des passages de la Guemara, classés par catégories */
+var PKDEF=["Halakha","Aggada et moussar","Raisonnements à retenir","À approfondir","Pour un cours"];
+var pks=store.get("pks",[]),pcats=store.get("pcats",PKDEF.slice()),PKCTX=null,PKGO=null;
+function pkSave(){store.set("pks",pks);store.set("pcats",pcats)}
+function pkSan(t){return esc(String(t)).replace(/&lt;(\/?)(b|i|em|strong|sup)&gt;/g,"<$1$2>").replace(/&lt;br\s*\/?&gt;/g,"<br>")}
+function pkParas(sec){var out=[];sec[1].forEach(function(x){if(typeof x==="string")out.push(x);else if(x[0]==="box")out.push(x[1]);else x.forEach(function(y){out.push("• "+y)})});return out}
+function pkHas(slug,n,i){return pks.some(function(p){return p.slug===slug&&p.n===n&&p.sec===i&&!p.sel})}
+function pkMark(){if(!PKCTX)return;main.querySelectorAll("[data-pk]").forEach(function(b){var on=pkHas(PKCTX.m.slug,PKCTX.n,+b.dataset.pk);b.classList.toggle("on",on);b.textContent=on?"★ Passage gardé":"☆ Garder ce passage"})}
+function pkSetup(m,n,d){
+  PKCTX={m:m,n:n,d:d};
+  main.querySelectorAll("article section[id^='s']").forEach(function(s){var i=+s.id.slice(1);if(isNaN(i)||!d.secs[i])return;var h=s.querySelector("h2");if(!h)return;
+    var b=document.createElement("button");b.type="button";b.className="pkb";b.dataset.pk=i;h.insertAdjacentElement("afterend",b)});
+  pkMark();
+  main.querySelectorAll("[data-pk]").forEach(function(b){b.onclick=function(){var i=+b.dataset.pk,sec=d.secs[i];
+    var ex=pks.filter(function(p){return p.slug===m.slug&&p.n===n&&p.sec===i&&!p.sel})[0];
+    if(ex)return pkEdit(ex);
+    pkEdit({slug:m.slug,n:n,sec:i,title:plain(sec[0]).replace(/^\d+\.\s*/,""),paras:pkParas(sec)},true)}});
+  if(PKGO!=null){var g=document.getElementById("s"+PKGO);PKGO=null;if(g){setTimeout(function(){g.scrollIntoView({behavior:"smooth",block:"start"});g.classList.add("pkflash");setTimeout(function(){g.classList.remove("pkflash")},2200)},120)}}
+}
+function pkSelPick(){
+  var fb=$("#pksel"),se=window.getSelection(),t=se?String(se).trim():"",ok=false,sec=null;
+  if(!fb){fb=document.createElement("button");fb.id="pksel";fb.type="button";fb.className="aisel pksel";fb.textContent="☆ Garder ce passage";fb.hidden=true;fb.onmousedown=function(e){e.preventDefault()};document.body.appendChild(fb)}
+  if(PKCTX&&t.length>=8&&se.rangeCount){var c=se.getRangeAt(0).commonAncestorContainer,art=main.querySelector("article");if(art&&art.contains(c)){ok=true;var el=c.nodeType===1?c:c.parentNode,s=el&&el.closest?el.closest("article section[id^='s']"):null;if(s)sec=+s.id.slice(1)}}
+  if(!ok){fb.hidden=true;return}
+  var r=se.getRangeAt(0).getBoundingClientRect(),ai=$("#aisel"),dy=(ai&&!ai.hidden)?52:8;
+  fb.hidden=false;fb.style.top=(window.scrollY+r.bottom+dy)+"px";fb.style.left=Math.max(8,Math.min(window.scrollX+r.left,window.scrollX+document.documentElement.clientWidth-230))+"px";
+  var ctx=PKCTX;fb.onclick=function(){fb.hidden=true;var d=ctx.d,ti=sec!=null&&d.secs[sec]?plain(d.secs[sec][0]).replace(/^\d+\.\s*/,""):"Passage";
+    pkEdit({slug:ctx.m.slug,n:ctx.n,sec:sec,sel:1,title:ti,paras:[esc(t.slice(0,4000))]},true)};
+}
+document.addEventListener("selectionchange",function(){clearTimeout(pkSelPick.t);pkSelPick.t=setTimeout(pkSelPick,250)});
+window.addEventListener("hashchange",function(){PKCTX=null;var fb=$("#pksel");if(fb)fb.hidden=true});
+function pkCatChips(sel){return pcats.map(function(c){return '<button type="button" class="chip pkc'+(sel.indexOf(c)>=0?" on":"")+'" data-pc="'+esc(c)+'">'+esc(c)+"</button>"}).join("")}
+function pkEdit(p,isNew){
+  var sel=(p.cats||[]).slice(),m=bySlug[p.slug];
+  modal('<h3>'+(isNew?"Garder ce passage":"Modifier le passage")+'</h3><p class="pksrc">'+esc(m?m.name:p.slug)+" "+p.n+" · "+esc(p.title)+'</p><div class="pkquote">'+p.paras.slice(0,3).map(function(x){return "<p>"+pkSan(x)+"</p>"}).join("")+(p.paras.length>3?"<p>…</p>":"")+'</div>'+
+    '<p><b>Catégories</b> (tu peux en choisir plusieurs)</p><div class="chips" id="pkcs">'+pkCatChips(sel)+'</div><div class="airow"><input id="pknc" type="text" maxlength="40" placeholder="Nouvelle catégorie"><button class="btn alt" id="pkadd" type="button">Ajouter</button></div>'+
+    '<p><b>Ma note</b> (facultatif)</p><textarea id="pknote" rows="3" style="width:100%" placeholder="Pourquoi je garde ce passage, une idée, un lien…">'+esc(p.note||"")+'</textarea>'+
+    '<div class="mrow"><button class="btn" id="pkok" type="button">'+(isNew?"Garder":"Enregistrer")+'</button>'+(isNew?"":'<button class="btn alt" id="pkdel" type="button">Retirer</button>')+'<button class="btn alt" id="mx" type="button">Annuler</button></div>');
+  var box=$("#pkcs");
+  box.onclick=function(e){var b=e.target.closest("[data-pc]");if(!b)return;var c=b.dataset.pc,i=sel.indexOf(c);if(i>=0)sel.splice(i,1);else sel.push(c);b.classList.toggle("on",i<0)};
+  var add=function(){var v=$("#pknc").value.trim().slice(0,40);if(!v)return;if(pcats.indexOf(v)<0){pcats.push(v);store.set("pcats",pcats)}if(sel.indexOf(v)<0)sel.push(v);box.innerHTML=pkCatChips(sel);$("#pknc").value=""};
+  $("#pkadd").onclick=add;$("#pknc").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();add()}};
+  $("#mx").onclick=closeModal;
+  $("#pkok").onclick=function(){p.cats=sel;p.note=$("#pknote").value.trim();if(isNew){p.id=rid();p.ts=Date.now();pks.unshift(p)}pkSave();closeModal();pkMark();if(location.hash==="#passages")viewPassages();else pkToast(isNew?"Passage gardé dans « Mes passages »":"Enregistré")};
+  if(!isNew)$("#pkdel").onclick=function(){pks=pks.filter(function(x){return x.id!==p.id});pkSave();closeModal();pkMark();if(location.hash==="#passages")viewPassages()};
+}
+function pkToast(t){var e=document.createElement("div");e.className="pktoast";e.innerHTML=esc(t)+' · <a href="#passages">Voir</a>';document.body.appendChild(e);setTimeout(function(){e.remove()},3200)}
+function viewPassages(){
+  navOn("passages");setTc("");document.title="Mes passages · Shas en Clair";prog.style.width="0";
+  var f=store.get("pkf","*"),q=store.get("pkq","");
+  if(f!=="*"&&f!=="-"&&pcats.indexOf(f)<0)f="*";
+  var cnt=function(c){return pks.filter(function(p){return c==="*"?true:c==="-"?!(p.cats&&p.cats.length):(p.cats||[]).indexOf(c)>=0}).length};
+  var tabs=[["*","Tous"]].concat(pcats.map(function(c){return [c,c]})).concat(cnt("-")?[["-","Sans catégorie"]]:[]).map(function(t){return '<button type="button" class="chip'+(f===t[0]?" on":"")+'" data-pf="'+esc(t[0])+'">'+esc(t[1])+" ("+cnt(t[0])+")</button>"}).join("");
+  var nq=norm(q).trim(),list=pks.filter(function(p){if(f==="-"&&p.cats&&p.cats.length)return false;if(f!=="*"&&f!=="-"&&(p.cats||[]).indexOf(f)<0)return false;
+    if(nq){var m=bySlug[p.slug];return norm((m?m.name:"")+" "+p.n+" "+p.title+" "+p.paras.join(" ")+" "+(p.note||"")).indexOf(nq)>=0}return true});
+  var cards=list.map(function(p){var m=bySlug[p.slug];return '<section class="pkcard" style="--tc:'+tcol(m)+'"><div class="pkh"><a href="#'+p.slug+"-"+p.n+'" data-po="'+p.id+'"><b>'+esc(m?m.name:p.slug)+" "+p.n+"</b> · "+esc(p.title)+'</a></div>'+
+    '<div class="pkquote'+(p.paras.join("").length>450?" cl":"")+'" title="Toucher pour tout afficher">'+p.paras.map(function(x){return "<p>"+pkSan(x)+"</p>"}).join("")+'</div>'+(p.note?'<p class="pknote">'+esc(p.note).replace(/\n/g,"<br>")+"</p>":"")+
+    '<div class="pkf"><span class="chips">'+(p.cats||[]).map(function(c){return '<span class="chip">'+esc(c)+"</span>"}).join("")+'</span><span class="pkact"><button type="button" class="btn alt" data-pe="'+p.id+'">Classer / note</button><a class="btn alt" href="#'+p.slug+"-"+p.n+'" data-po="'+p.id+'">Ouvrir le daf</a></span></div></section>'}).join("");
+  var mg='<details class="hzset pkman"><summary>Gérer mes catégories</summary><ul class="pkcl">'+pcats.map(function(c,i){return '<li><input type="text" maxlength="40" value="'+esc(c)+'" data-pr="'+i+'"><button type="button" class="ic" data-pu="'+i+'" aria-label="Monter">↑</button><button type="button" class="ic" data-px="'+i+'" aria-label="Supprimer">✕</button></li>'}).join("")+
+    '</ul><div class="airow"><input id="pknc2" type="text" maxlength="40" placeholder="Nouvelle catégorie"><button class="btn alt" id="pkadd2" type="button">Ajouter</button></div>'+
+    '<p class="fsub">Tes passages restent sur cet appareil. Pour les transférer (par exemple de l’ordinateur au téléphone), exporte-les puis importe le fichier sur l’autre appareil.</p><div class="mrow" style="justify-content:flex-start"><button class="btn alt" id="pkexp" type="button">Exporter</button><button class="btn alt" id="pkimp" type="button">Importer</button><input type="file" id="pkfile" accept=".json,application/json" hidden></div></details>';
+  setMain('<div class="hzwrap"><h1>Mes passages</h1><p class="fsub">Les passages de la Guemara que tu as gardés, classés par catégories. Pour en garder un, touche « ☆ Garder ce passage » sous le titre d’une partie, ou sélectionne quelques lignes du texte.</p>'+
+    (pks.length?'<input class="sbox" id="pkq" type="search" placeholder="Chercher dans mes passages" value="'+esc(q)+'"><div class="chips pktabs">'+tabs+"</div>":"")+
+    '<div id="pkl">'+(cards||(pks.length?"<p>Aucun passage ici.</p>":'<p>Tu n’as encore gardé aucun passage. Ouvre un daf et touche « ☆ Garder ce passage ».</p>'))+"</div>"+mg+"</div>");
+  main.querySelectorAll("[data-pf]").forEach(function(b){b.onclick=function(){store.set("pkf",b.dataset.pf);viewPassages()}});
+  main.querySelectorAll(".pkquote.cl").forEach(function(q){q.onclick=function(){q.classList.toggle("cl")}});
+  var qi=$("#pkq");if(qi)qi.oninput=function(){store.set("pkq",qi.value);clearTimeout(qi.t);qi.t=setTimeout(function(){viewPassages();var z=$("#pkq");if(z){z.focus();z.setSelectionRange(z.value.length,z.value.length)}},300)};
+  var byId=function(id){return pks.filter(function(p){return p.id===id})[0]};
+  main.querySelectorAll("[data-pe]").forEach(function(b){b.onclick=function(){var p=byId(b.dataset.pe);if(p)pkEdit(p)}});
+  main.querySelectorAll("[data-po]").forEach(function(a){a.onclick=function(){var p=byId(a.dataset.po);PKGO=p&&p.sec!=null?p.sec:null}});
+  var reopen=function(){viewPassages();var d=$(".pkman");if(d)d.open=true};
+  main.querySelectorAll("[data-pr]").forEach(function(inp){inp.onchange=function(){var i=+inp.dataset.pr,o=pcats[i],v=inp.value.trim().slice(0,40);if(!v||v===o||pcats.indexOf(v)>=0){inp.value=o;return}
+    pcats[i]=v;pks.forEach(function(p){if(p.cats)p.cats=p.cats.map(function(c){return c===o?v:c}).filter(function(c,j,a){return a.indexOf(c)===j})});if(store.get("pkf","*")===o)store.set("pkf",v);pkSave();reopen()}});
+  main.querySelectorAll("[data-pu]").forEach(function(b){b.onclick=function(){var i=+b.dataset.pu;if(i<1)return;var t=pcats[i];pcats[i]=pcats[i-1];pcats[i-1]=t;pkSave();reopen()}});
+  main.querySelectorAll("[data-px]").forEach(function(b){b.onclick=function(){var i=+b.dataset.px,c=pcats[i],k=cnt(c);
+    if(k&&!confirmBox("Supprimer la catégorie « "+c+" » ? Les "+k+" passage(s) qu’elle contient restent gardés."))return;
+    pcats.splice(i,1);pks.forEach(function(p){if(p.cats)p.cats=p.cats.filter(function(x){return x!==c})});pkSave();reopen()}});
+  var add=function(){var v=$("#pknc2").value.trim().slice(0,40);if(v&&pcats.indexOf(v)<0){pcats.push(v);pkSave()}reopen()};
+  $("#pkadd2").onclick=add;$("#pknc2").onkeydown=function(e){if(e.key==="Enter")add()};
+  $("#pkexp").onclick=function(){var j=JSON.stringify({app:"shas-en-clair",v:1,cats:pcats,passages:pks},null,1);
+    try{var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([j],{type:"application/json"}));a.download="mes-passages-shas-en-clair.json";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000)}
+    catch(e){modal("<h3>Exporter</h3><p>Copie ce texte et garde-le dans un fichier.</p><textarea id='cpy' readonly rows='8' style='width:100%;font-size:12px'>"+esc(j)+"</textarea><div class='mrow'><button class='btn' id='mx' type='button'>Fermer</button></div>");$("#mx").onclick=closeModal}};
+  $("#pkimp").onclick=function(){$("#pkfile").click()};
+  $("#pkfile").onchange=function(){var fl=this.files&&this.files[0];if(!fl)return;var rd=new FileReader();rd.onload=function(){try{var o=JSON.parse(rd.result),add=0;
+      (o.cats||[]).forEach(function(c){c=String(c).slice(0,40);if(c&&pcats.indexOf(c)<0)pcats.push(c)});
+      (o.passages||[]).forEach(function(p){if(!p||!bySlug[p.slug]||!Array.isArray(p.paras)||pks.some(function(x){return x.id===p.id}))return;
+        pks.push({id:String(p.id||rid()),slug:p.slug,n:+p.n,sec:p.sec==null?null:+p.sec,sel:p.sel?1:0,title:String(p.title||""),paras:p.paras.map(String),cats:(p.cats||[]).map(String),note:String(p.note||""),ts:+p.ts||Date.now()});add++});
+      pks.sort(function(a,b){return (b.ts||0)-(a.ts||0)});pkSave();reopen();pkToast(add+" passage(s) importé(s)")}catch(e){pkToast("Fichier illisible")}};rd.readAsText(fl)};
+}
+
 function route(){
   var hsh=(location.hash||"").replace(/^#/,"").toLowerCase(),mt;
   if(!hsh||hsh==="accueil")return viewHome();
@@ -484,6 +575,7 @@ function route(){
   if(hsh==="avis")return viewAvis();
   if(hsh==="apropos")return viewAbout();
   if(hsh==="hazara")return viewHazara();
+  if(hsh==="passages")return viewPassages();
   if(hsh==="partager")return viewShare();
   mt=/^jesuis-([a-z-]+?)-(\d+)$/.exec(hsh);
   if(mt&&bySlug[mt[1]]){var jm=bySlug[mt[1]],jn=+mt[2];if(jn>=jm.first&&jn<=jm.last){for(var q=jm.first;q<jn;q++){var kk=jm.slug+"-"+q;if(!read[kk]){read[kk]=1;rts[kk]=q}}store.set("read",read);store.set("rts",rts);store.set("last",{slug:jm.slug,n:jn});history.replaceState(null,"","#"+jm.slug+"-"+jn);return route()}}

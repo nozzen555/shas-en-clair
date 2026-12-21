@@ -287,3 +287,28 @@ button.chip{cursor:pointer}
 .hzgrid label{display:flex;align-items:center;gap:6px;font-size:.9rem}
 .hzgrid label span{flex:1;color:#e0a800;white-space:nowrap}
 .hzgrid input{width:56px;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+
+/* Mes passages */
+.pkb{display:inline-block;font:600 .8rem var(--head);border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:3px 12px;margin:-.4em 0 .6em;cursor:pointer}
+.pkb.on{color:var(--warn);border-color:var(--warn)}
+.pksel{z-index:41}
+section.pkflash{animation:pkfl 2.2s ease-out}
+@keyframes pkfl{0%,40%{background:var(--note)}100%{background:transparent}}
+.pkcard{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--tc);border-radius:12px;padding:12px 18px;margin:14px 0}
+.pkh a{color:var(--ink);text-decoration:none;font-family:var(--head)}
+.pkquote{border-left:3px solid var(--line);padding-left:12px;margin:8px 0;color:var(--ink)}
+.pkquote p{margin:.4em 0}
+.mbox .pkquote{max-height:30vh;overflow:auto;font-family:var(--body);font-size:.92rem}
+.pksrc{color:var(--muted);margin-top:-.4em}
+.pknote{background:var(--note);border-radius:8px;padding:8px 12px;font-size:.92rem;margin:8px 0}
+.pkf{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.pkact{display:flex;gap:8px;flex-wrap:wrap}
+.pkact .btn{padding:6px 12px;font-size:.85rem}
+button.chip{cursor:pointer}
+.pktabs{margin:12px 0}
+.pkcl{list-style:none;padding:0;margin:10px 0}
+.pkcl li{display:flex;gap:6px;align-items:center;margin:6px 0}
+.pkcl input{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit}
+.pktoast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:12px;font:600 .9rem var(--head);z-index:60;max-width:92vw}
+.pktoast a{color:inherit}
+.pkcard .pkquote.cl{max-height:9.5em;overflow:hidden;cursor:pointer;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
