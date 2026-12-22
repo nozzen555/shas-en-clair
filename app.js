@@ -4,7 +4,7 @@ var C=window.CONFIG||{},META=window.META||[],SC=window.SC=window.SC||{};
 var main=document.getElementById("contenu"),prog=document.getElementById("prog"),root=document.documentElement;
 var $=function(s){return document.querySelector(s)};
 var store={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-var read=store.get("read",{}),rts=store.get("rts",{}),GOAL=store.get("goal",2);
+var read=store.get("read",{}),rts=store.get("rts",{});
 var bySlug={};META.forEach(function(m){bySlug[m.slug]=m});
 var WPM=200;
 var COL={berakhot:"#b8860b",yevamot:"#3d4fb8",ketoubot:"#0f8b8d",nedarim:"#8a3f9e",nazir:"#2f8f4e",sotah:"#c0392b",gittin:"#c77d0a",kidouchin:"#d1458a"};
@@ -18,23 +18,15 @@ function norm(s){return plain(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]
 function isRead(slug,n){return !!read[slug+"-"+n]}
 function setRead(slug,n,v){var k=slug+"-"+n;if(v){read[k]=1;rts[k]=Date.now()}else{delete read[k];delete rts[k]}store.set("read",read);store.set("rts",rts)}
 function dkey(t){var d=new Date(t);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
-function doneOn(dk){var c=0;for(var k in rts)if(read[k]&&dkey(rts[k])===dk)c++;return c}
-function streak(){var days={};for(var k in rts)if(read[k]){var dk=dkey(rts[k]);days[dk]=(days[dk]||0)+1}var d=new Date(),s=0;if((days[dkey(d)]||0)<GOAL)d.setDate(d.getDate()-1);while((days[dkey(d)]||0)>=GOAL){s++;d.setDate(d.getDate()-1)}return s}
 function nextDaf(){var bk=null,bt=-1;for(var k in rts)if(read[k]&&rts[k]>bt){bt=rts[k];bk=k}
   var mt=bk&&/^([a-z-]+?)-(\d+)$/.exec(bk),m,n;
   if(mt&&bySlug[mt[1]]){m=bySlug[mt[1]];for(n=+mt[2]+1;n<=m.last;n++)if(!isRead(m.slug,n))return m.slug+"-"+n;var i=META.indexOf(m);for(var j=i+1;j<META.length;j++){var q=META[j];for(n=q.first;n<=q.last;n++)if(!isRead(q.slug,n))return q.slug+"-"+n}return null}
   var last=store.get("last",null);if(last&&bySlug[last.slug])return last.slug+"-"+last.n;return null}
-function goalBox(){var t=doneOn(dkey(Date.now())),s=streak(),nx=nextDaf(),ok=t>=GOAL,lbl="";
-  if(nx){var mm=/^([a-z-]+?)-(\d+)$/.exec(nx);lbl=bySlug[mm[1]].name+" "+mm[2]}
-  var dots="";if(GOAL<=6){for(var i=0;i<GOAL;i++)dots+='<span class="gd'+(i<t?" on":"")+'">'+(i<t?"✓":i+1)+"</span>"}else dots='<span class="gd big'+(ok?" on":"")+'">'+Math.min(t,GOAL)+"/"+GOAL+"</span>";
-  var box='<div class="gtop"><div class="gdots">'+dots+'</div><div><b>'+(ok?"Objectif du jour atteint !":"Objectif du jour : "+GOAL+" dapim")+'</b><br><span class="gsub">'+t+" terminé"+(t>1?"s":"")+" aujourd’hui"+(s?" · série de "+s+" jour"+(s>1?"s":""):"")+'</span><div class="gset">Objectif par jour : <button type="button" class="ic" data-g="-1" aria-label="Diminuer l’objectif">−</button> <b>'+GOAL+'</b> <button type="button" class="ic" data-g="1" aria-label="Augmenter l’objectif">+</button></div></div></div>';
-  var bt="";
-  if(nx)bt+='<a class="btn" href="#'+nx+'">'+(t?"Continuer : ":"Reprendre : ")+esc(lbl)+"</a>";
-  if(isApp()&&pushOK()&&!pushOn())bt+='<button class="btn alt" type="button" data-push="1">🔔 Rappel quotidien</button>';
-  var hd=hzDue().length;if(hd)bt+='<a class="btn alt" href="#hazara">Hazara : '+hd+" daf"+(hd>1?"im":"")+"</a>";
-  return '<div class="goal'+(ok?" ok":"")+'">'+box+(bt?'<div class="gbtns">'+bt+"</div>":"")+"</div>"}
-document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-push]"))return enablePush();var b=e.target.closest&&e.target.closest("[data-g]");if(!b)return;GOAL=Math.max(1,Math.min(30,GOAL+(+b.dataset.g)));store.set("goal",GOAL);document.querySelectorAll(".goal").forEach(function(g){g.outerHTML=goalBox()})});
-/* « Déjà étudié » : dapim ouverts (hist, clé → date) et dapim terminés (read/rts) */
+function homeBtns(){var nx=pk(nextDaf()||""),r=recent()[0],hd=hzDue().length,bt="";
+  if(nx&&(!r||r.k!==nx.k))bt+='<a class="btn" href="#'+nx.k+'">Daf suivant : '+esc(nx.m.name)+" "+nx.n+"</a>";
+  if(hd)bt+='<a class="btn alt" href="#hazara">Hazara : '+hd+" daf"+(hd>1?"im":"")+"</a>";
+  return bt?'<div class="hbtns">'+bt+"</div>":""}
+/* « Déjà étudié » : dapim ouverts (hist, clé → date) et dapim étudiés (read/rts) */
 var hist=store.get("hist",{});
 /* première visite avec cette fonction : garder le dernier daf consulté avant qu’un autre le remplace */
 (function(){var l=store.get("last",null),t=1,k;if(!l||!bySlug[l.slug]||Object.keys(hist).length)return;for(k in rts)if(rts[k]>t)t=rts[k];hist[l.slug+"-"+l.n]=t+1;store.set("hist",hist)})();
@@ -49,15 +41,69 @@ function ago(t){if(!(t>1e9))return "";var k=dkey(t),d=new Date();if(k===dkey(d))
 function etLast(x){var w=ago(x.t);return '<a class="etlast" style="--tc:'+tcol(x.m)+'" href="#'+x.k+'"><span><small>Dernier daf ouvert'+(w?" · "+w:"")+'</small><b>'+esc(x.m.name)+" "+x.n+(read[x.k]?" ✓":"")+'</b></span><span class="etgo">Rouvrir →</span></a>'}
 function etudieBox(){var r=recent();if(!r.length)return "";
   return '<section class="etud" aria-label="Déjà étudié"><div class="ethd"><h2>Déjà étudié</h2><a href="#etudie">Tout voir</a></div>'+etLast(r[0])+
-  (r.length>1?'<div class="etchips">'+r.slice(1,5).map(function(x){return '<a href="#'+x.k+'">'+esc(x.m.name)+" "+x.n+(read[x.k]?" ✓":"")+"</a>"}).join("")+"</div>":"")+"</section>"}
+  (r.length>1?'<div class="etchips">'+r.slice(1,5).map(function(x){return '<a href="#'+x.k+'">'+esc(x.m.name)+" "+x.n+(read[x.k]?" ✓":"")+"</a>"}).join("")+"</div>":"")+mkList(3)+"</section>"}
 function viewEtudie(){
   navOn("etudie");setTc("");document.title="Déjà étudié · Shas en Clair";prog.style.width="0";
   var r=recent(),tr=META.filter(countRead);
   setMain('<div class="page etpage"><h1>Déjà étudié</h1>'+(r.length?etLast(r[0]):"<p>Aucun daf ouvert pour l’instant. Les dapim que vous lisez apparaîtront ici.</p>")+
-  (r.length>1?'<h2>Ouverts récemment</h2><ul class="etlist">'+r.slice(1,31).map(function(x){return '<li><a href="#'+x.k+'"><b>'+esc(x.m.name)+" "+x.n+"</b><span>"+(read[x.k]?"terminé ✓ · ":"")+ago(x.t)+"</span></a></li>"}).join("")+"</ul>":"")+
-  "<h2>Dapim terminés</h2>"+(tr.length?tr.map(function(m){var l="";for(var n=m.first;n<=m.last;n++)if(isRead(m.slug,n))l+='<a class="dn done" href="#'+m.slug+"-"+n+'">'+n+"</a>";
-    return '<details class="ettr" style="--tc:'+tcol(m)+'"><summary><b>'+esc(m.name)+"</b> · "+countRead(m)+" sur "+m.count+'</summary><div class="daflist">'+l+"</div></details>"}).join(""):"<p>En bas de chaque daf, touchez « J’ai terminé ce daf » pour le retrouver ici.</p>")+"</div>");
+  (mkList(1)?"<h2>Marque-pages</h2>"+mkList(50):"")+
+  (r.length>1?'<h2>Ouverts récemment</h2><ul class="etlist">'+r.slice(1,31).map(function(x){return '<li><a href="#'+x.k+'"><b>'+esc(x.m.name)+" "+x.n+"</b><span>"+(read[x.k]?"étudié ✓ · ":"")+ago(x.t)+"</span></a></li>"}).join("")+"</ul>":"")+
+  "<h2>Dapim étudiés</h2>"+(tr.length?tr.map(function(m){var l="";for(var n=m.first;n<=m.last;n++)if(isRead(m.slug,n))l+='<a class="dn done" href="#'+m.slug+"-"+n+'">'+n+"</a>";
+    return '<details class="ettr" style="--tc:'+tcol(m)+'"><summary><b>'+esc(m.name)+"</b> · "+countRead(m)+" sur "+m.count+'</summary><div class="daflist">'+l+"</div></details>"}).join(""):"<p>En bas de chaque daf, donnez une note avec les étoiles pour le retrouver ici.</p>")+"</div>");
 }
+
+/* Position de lecture (pos, automatique) et marque-page posé par le lecteur (marks) : un repère = numéro du paragraphe + début de son texte */
+var pos=store.get("pos",{}),marks=store.get("marks",{}),CUR=null,MKGO=false,LINE=90;
+if("scrollRestoration" in history)history.scrollRestoration="manual";
+function blocks(){return [].slice.call(main.querySelectorAll("article h2,article p,article li,article .box"))}
+function sig(e){return e.textContent.trim().slice(0,60)}
+function findBlock(a){var bs=blocks(),e=bs[a.i];if(e&&sig(e)===a.x)return e;return bs.filter(function(b){return sig(b)===a.x})[0]||e||null}
+function jump(y){window.scrollTo({top:Math.max(0,y),behavior:"instant"})}
+function posSave(){
+  if(!CUR||!CUR.live)return;var art=$("article");if(!art)return;
+  var r=art.getBoundingClientRect(),a=null;
+  if(r.top<LINE&&!(read[CUR.k]&&r.bottom<window.innerHeight)){
+    var bs=blocks();for(var i=0;i<bs.length;i++){var b=bs[i].getBoundingClientRect();if(!b.height)continue;if(b.top>LINE)break;a={i:i,x:sig(bs[i]),f:Math.round(1e4*(LINE-b.top)/b.height)/1e4,t:Date.now()}}}
+  if(a)pos[CUR.k]=a;else if(pos[CUR.k])delete pos[CUR.k];else return;
+  Object.keys(pos).sort(function(x,y){return pos[y].t-pos[x].t}).slice(100).forEach(function(k){delete pos[k]});
+  store.set("pos",pos)}
+/* le bouton marque-page s’efface sous le texte, pour ne pas couvrir « Daf suivant » */
+function mkSee(){var b=$("#bMk"),a=$("article");if(b&&a)b.classList.toggle("off",a.getBoundingClientRect().bottom<window.innerHeight-70)}
+window.addEventListener("scroll",mkSee,{passive:true});
+function posLeave(){posSave();if(CUR){clearTimeout(CUR.tm);CUR=null}var t=$(".postoast");if(t)t.remove();mkPick(false)}
+function posSetup(k){
+  var c=CUR={k:k,live:false,tm:0},a=MKGO&&marks[k]?marks[k]:PKGO!=null?null:pos[k],mk=MKGO&&!!marks[k];MKGO=false;
+  mkShow();
+  /* le contenu peut encore bouger (polices, boutons) : on recale tant que le lecteur n’a pas touché l’écran */
+  var put=function(){if(CUR!==c||c.live||!a)return;var e=findBlock(a);if(!e)return;var r=e.getBoundingClientRect();jump(window.scrollY+r.top+(mk?0:a.f*r.height)-LINE)};
+  put();[60,250,700,1500].forEach(function(t){setTimeout(put,t)});setTimeout(function(){c.live=true},1600);
+  if(a&&!mk){var t=document.createElement("div");t.className="pktoast postoast";t.innerHTML='Reprise là où tu t’es arrêté · <button type="button">Début du daf</button>';document.body.appendChild(t);
+    t.querySelector("button").onclick=function(){c.live=true;t.remove();window.scrollTo(0,0)};setTimeout(function(){t.remove()},6000)}}
+["pointerdown","touchstart","wheel","keydown"].forEach(function(v){window.addEventListener(v,function(){if(CUR)CUR.live=true},{passive:true,capture:true})});
+window.addEventListener("scroll",function(){var c=CUR;if(!c||!c.live)return;clearTimeout(c.tm);c.tm=setTimeout(function(){if(CUR===c)posSave()},200)},{passive:true});
+window.addEventListener("pagehide",posSave);
+document.addEventListener("visibilitychange",function(){if(document.hidden)posSave()});
+
+function mkList(max){var l=Object.keys(marks).map(function(k){var x=pk(k);if(x)x.t=marks[k].t;return x}).filter(Boolean).sort(function(a,b){return b.t-a.t}).slice(0,max);
+  return l.length?'<div class="etchips">'+l.map(function(x){return '<a class="mkl" data-mkgo href="#'+x.k+'">🔖 '+esc(x.m.name)+" "+x.n+"</a>"}).join("")+"</div>":""}
+document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-mkgo]"))MKGO=true});
+function mkShow(){main.querySelectorAll(".mkd").forEach(function(e){e.classList.remove("mkd")});var a=CUR&&marks[CUR.k],e=a&&findBlock(a);if(e)e.classList.add("mkd");
+  var b=$("#bMk");if(b){b.classList.toggle("on",!!a);b.setAttribute("aria-label",a?"Mon marque-page":"Poser un marque-page")}return e}
+function mkPick(on){var h=$("#mkhint");document.body.classList.toggle("mkpick",!!on);if(!on){if(h)h.remove();return}
+  if(h)return;h=document.createElement("div");h.id="mkhint";h.className="pktoast";h.setAttribute("role","status");h.innerHTML='Touche le passage où tu t’arrêtes · <button type="button">Annuler</button>';document.body.appendChild(h);h.querySelector("button").onclick=function(){mkPick(false)}}
+document.addEventListener("click",function(e){
+  if(!document.body.classList.contains("mkpick")||!CUR)return;var art=e.target.closest&&e.target.closest("article");if(!art)return;
+  e.preventDefault();e.stopPropagation();var bs=blocks(),i=bs.indexOf(e.target.closest("h2,p,li,.box"));if(i<0)return;
+  marks[CUR.k]={i:i,x:sig(bs[i]),t:Date.now()};store.set("marks",marks);mkPick(false);mkShow()},true);
+function mkButton(){
+  if(!marks[CUR.k])return mkPick(true);
+  modal('<h3>Mon marque-page</h3><div class="mkm"><button class="btn" id="mk1" type="button">Aller au marque-page</button><button class="btn alt" id="mk2" type="button">Le déplacer</button><button class="btn alt" id="mk3" type="button">L’enlever</button><button class="btn alt" id="mk4" type="button">Fermer</button></div>');
+  $("#mk1").onclick=function(){closeModal();var e=mkShow();if(e)jump(window.scrollY+e.getBoundingClientRect().top-LINE)};
+  $("#mk2").onclick=function(){closeModal();mkPick(true)};
+  $("#mk3").onclick=function(){delete marks[CUR.k];store.set("marks",marks);closeModal();mkShow()};
+  $("#mk4").onclick=closeModal}
+
+function studied(k){return read[k]?"<b>Étudié ✓</b>":"Donne une note : le daf sera compté comme étudié."}
 function countRead(m){var c=0;for(var n=m.first;n<=m.last;n++)if(isRead(m.slug,n))c++;return c}
 function verified(m,n){return m.verified&&n>=m.verified[0]&&n<=m.verified[1]}
 
@@ -78,7 +124,7 @@ function load(slug){return new Promise(function(res,rej){
 
 /* rendu */
 function h(html){var t=document.createElement("template");t.innerHTML=html.trim();return t.content}
-function setMain(html){main.innerHTML=html;window.scrollTo(0,0);try{main.focus({preventScroll:true})}catch(e){}}
+function setMain(html){posLeave();main.innerHTML=html;window.scrollTo(0,0);try{main.focus({preventScroll:true})}catch(e){}}
 function navOn(r){document.querySelectorAll(".nav a").forEach(function(a){a.classList.toggle("on",a.dataset.r===r)})}
 
 function viewHome(){
@@ -89,7 +135,7 @@ function viewHome(){
     return '<a class="tcard" style="--tc:'+tcol(m)+'" href="#'+m.slug+'"><span class="he" lang="he">'+m.he+'</span><span class="nm">'+m.name+'</span><span class="ds">Daf '+m.first+" à "+m.last+" · "+m.count+' dafim · environ '+mins(m.words/m.count)+' min par daf</span><span class="ds">'+r+" lus sur "+m.count+'</span><span class="bar"><i style="width:'+p+'%"></i></span></a>'};
   var secs=SED.map(function(sd,k){var ms=META.filter(function(m){return (m.seder||"Nashim")===sd[0]});if(!ms.length)return "";var nd=ms.reduce(function(a,m){return a+m.count},0);return '<details class="seder" id="sd'+k+'" style="--tc:'+SCOL[sd[0]]+'"><summary><h2><span class="sn">'+(k+1)+'</span>Seder '+sd[0]+' <small>'+sd[1]+' · '+ms.length+' traité'+(ms.length>1?'s':'')+' · '+nd+' dafim</small></h2></summary><div class="grid">'+ms.map(card).join("")+'</div></details>'}).join("");
   var sbar='<nav class="sbar" aria-label="Les six sedarim">'+SED.map(function(sd,k){return META.some(function(m){return (m.seder||"Nashim")===sd[0]})?'<a href="#" data-sd="sd'+k+'" style="--tc:'+SCOL[sd[0]]+'">'+sd[0]+'</a>':""}).join("")+'</nav>';
-  setMain(etudieBox()+goalBox()+'<section class="hero"><div class="heroin"><span class="eyebrow">Talmud de Babylone</span><h1>Le Talmud, daf par daf, en quelques minutes.</h1><p>Chaque daf est expliqué en français simple, dans l’ordre de la Guemara : la question posée, les avis, les objections, les réponses et ce qui est tranché ou non. Aucune connaissance préalable n’est nécessaire.</p>'+
+  setMain(etudieBox()+homeBtns()+'<section class="hero"><div class="heroin"><span class="eyebrow">Talmud de Babylone</span><h1>Le Talmud, daf par daf, en quelques minutes.</h1><p>Chaque daf est expliqué en français simple, dans l’ordre de la Guemara : la question posée, les avis, les objections, les réponses et ce qui est tranché ou non. Aucune connaissance préalable n’est nécessaire.</p>'+
   '<ul class="stats"><li><b>'+tot+'</b>dafim en ligne</li><li><b>'+META.length+'</b>traités disponibles</li><li><b>'+Math.round(w/WPM/60)+' h</b>de lecture au total</li><li><b>'+rd+'</b>dafim lus par vous</li></ul></div></section>'+sbar+
   secs+
   '<p class="soon">Le Shas complet est en ligne : les 37 traités du Talmud de Babylone. Une version 2, encore plus détaillée et vérifiée, est en préparation.</p>'+
@@ -134,14 +180,15 @@ function viewDaf(m,n){
       '<div class="band"><span class="bnum">'+n+'</span><div><div class="bsub">'+m.name+' <span lang="he">'+m.he+"</span></div><h1>Daf "+n+'</h1></div></div><div class="chips"><span class="chip">≈ '+mins(d.w)+' min de lecture</span><span class="chip">'+d.secs.length+' parties</span><button class="chip lis" type="button" data-lis="1">🔊 Écouter la synthèse</button></div>'+
       '<div class="pager ptop">'+prev+next+'</div><p class="plan">'+d.plan+'</p><ul class="toc" aria-label="Parties du daf">'+toc+"</ul></div>"+
       "<article>"+body+keep+hal+gl+"</article>"+
-      '<div class="actions"><button class="btn'+(isRead(m.slug,n)?"":" alt")+'" id="bRead" type="button">'+(isRead(m.slug,n)?"Terminé ✓":"J’ai terminé ce daf")+"</button>"+pdf+'<button class="btn alt" id="bFix" type="button">Proposer une correction</button><button class="btn alt" id="bShare" type="button">Copier le lien</button></div>'+
-      '<div class="rate"><span>Ma compréhension :</span>'+starRow(m.slug+"-"+n)+'</div><p class="sefl"><a class="btn alt" href="'+sefUrl(m.slug,n)+'" target="_blank" rel="noopener">Texte de la Guemara sur Sefaria ↗</a></p><p class="jesuis"><a href="#jesuis-'+m.slug+"-"+n+'">J’en suis à ce daf : marquer tous les dafim d’avant comme lus</a></p><div id="dgoal">'+(isRead(m.slug,n)?goalBox():"")+'</div><p class="lisrow"><button class="btn alt lis" type="button" data-lis="1">🔊 Écouter la synthèse</button></p><section class="daffull" id="daffull" hidden></section><section class="qa" id="qa" hidden></section><div class="aiask" id="aiask" hidden><h2>Une question sur ce daf ?</h2><p>Posez votre question ou sélectionnez un passage du texte : l’IA vous l’explique plus simplement, avec des exemples.</p><div class="airow"><input id="aiq" type="text" placeholder="Ex. : je ne comprends pas pourquoi Rabbi Akiva dit cela"><button class="btn" id="aigo" type="button">Demander</button></div></div>'+
-      '<div class="pager">'+prev+next+'</div><p class="note">Synthèse de la Guemara pour la lecture. Elle ne remplace pas le texte original pour la halakha pratique.</p>');
+      '<div class="actions">'+pdf+'<button class="btn alt" id="bFix" type="button">Proposer une correction</button><button class="btn alt" id="bShare" type="button">Copier le lien</button></div>'+
+      '<div class="rate"><span>Ma compréhension :</span>'+starRow(m.slug+"-"+n)+'<span id="etst" class="etst" role="status">'+studied(m.slug+"-"+n)+'</span></div><p class="sefl"><a class="btn alt" href="'+sefUrl(m.slug,n)+'" target="_blank" rel="noopener">Texte de la Guemara sur Sefaria ↗</a></p><p class="jesuis"><a href="#jesuis-'+m.slug+"-"+n+'">J’en suis à ce daf : marquer tous les dafim d’avant comme lus</a></p><p class="lisrow"><button class="btn alt lis" type="button" data-lis="1">🔊 Écouter la synthèse</button></p><section class="daffull" id="daffull" hidden></section><section class="qa" id="qa" hidden></section><div class="aiask" id="aiask" hidden><h2>Une question sur ce daf ?</h2><p>Posez votre question ou sélectionnez un passage du texte : l’IA vous l’explique plus simplement, avec des exemples.</p><div class="airow"><input id="aiq" type="text" placeholder="Ex. : je ne comprends pas pourquoi Rabbi Akiva dit cela"><button class="btn" id="aigo" type="button">Demander</button></div></div>'+
+      '<div class="pager">'+prev+next+'</div><p class="note">Synthèse de la Guemara pour la lecture. Elle ne remplace pas le texte original pour la halakha pratique.</p><button id="bMk" class="mkb" type="button">🔖</button>');
     main.querySelectorAll("[data-go]").forEach(function(a){a.onclick=function(e){e.preventDefault();var t=document.getElementById(a.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})}});
-    $("#bRead").onclick=function(){var v=!isRead(m.slug,n);setRead(m.slug,n,v);this.textContent=v?"Terminé ✓":"J’ai terminé ce daf";this.classList.toggle("alt",!v);var g=$("#dgoal");if(g)g.innerHTML=v?goalBox():""};
+    $("#bMk").onclick=mkButton;
     $("#bFix").onclick=function(){fixModal(m,n)};
     aiSetup(m,n,d);
     lisSetup(m,n,d);
+    posSetup(m.slug+"-"+n);
     pkSetup(m,n,d);
     $("#bShare").onclick=function(){var u=location.href;try{navigator.clipboard.writeText(u).then(function(){toast("Lien copié")},function(){showCopy(u)})}catch(e){showCopy(u)}};
   }).catch(function(){setMain('<p>Impossible de charger ce traité. Vérifiez votre connexion puis <a href="">réessayez</a>.</p>')});
@@ -184,10 +231,15 @@ function K(m,n){return m.slug+"-"+n}
 var SEF={berakhot:"Berakhot",chabbat:"Shabbat",erouvin:"Eruvin",pessahim:"Pesachim",yoma:"Yoma",souka:"Sukkah",beitsa:"Beitzah","roch-hachana":"Rosh_Hashanah",taanit:"Taanit",meguila:"Megillah","moed-katan":"Moed_Katan",haguiga:"Chagigah",yevamot:"Yevamot",ketoubot:"Ketubot",nedarim:"Nedarim",nazir:"Nazir",sotah:"Sotah",gittin:"Gittin",kidouchin:"Kiddushin","baba-kama":"Bava_Kamma","baba-metsia":"Bava_Metzia","baba-batra":"Bava_Batra",sanhedrin:"Sanhedrin",makot:"Makkot",chevouot:"Shevuot","avoda-zara":"Avodah_Zarah",horayot:"Horayot",zevahim:"Zevachim",menahot:"Menachot",houlin:"Chullin",bekhorot:"Bekhorot",arakhin:"Arakhin",temoura:"Temurah",keritot:"Keritot",meila:"Meilah",tamid:"Tamid",nida:"Niddah"};
 function sefUrl(slug,n){return "https://www.sefaria.org/"+(SEF[slug]||slug)+"."+n+"a?lang=he"}
 var stars=store.get("stars",{}),hz=store.get("hz",{});
+/* dapim notés avant que les étoiles suffisent : les compter comme étudiés */
+Object.keys(stars).forEach(function(k,i){if(!stars[k]||read[k]||!pk(k))return;read[k]=1;rts[k]=hist[k]||1000+i;if(!hz[k])hz[k]=Date.now();store.set("read",read);store.set("rts",rts);store.set("hz",hz)});
 var PRESETS={intensif:["Intensif",[3,1,1,3,7,14]],standard:["Standard",[7,1,1,7,14,30]],leger:["Léger",[14,2,3,14,30,60]]};
 var IVL=store.get("ivl",PRESETS.standard[1]);/* jours avant la prochaine hazara selon la note */
 function starRow(k){var v=stars[k]||0,h='<div class="stars" data-sk="'+k+'" role="radiogroup" aria-label="Ma compréhension">';for(var i=1;i<=5;i++)h+='<button type="button" class="st'+(i<=v?" on":"")+'" data-st="'+i+'" aria-label="'+i+' étoile'+(i>1?"s":"")+'">★</button>';return h+"</div>"}
-document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-st]");if(!b)return;var row=b.closest("[data-sk]"),k=row.dataset.sk,v=+b.dataset.st;stars[k]=v;store.set("stars",stars);row.querySelectorAll("[data-st]").forEach(function(x){x.classList.toggle("on",+x.dataset.st<=v)})});
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-st]");if(!b)return;var row=b.closest("[data-sk]"),k=row.dataset.sk,v=+b.dataset.st;var mt=pk(k),st=row.closest(".rate")&&$("#etst");
+  if(st&&stars[k]===v){v=0;delete stars[k];if(mt)setRead(mt.m.slug,mt.n,false)}/* même étoile une 2e fois : annule */
+  else{stars[k]=v;if(mt&&!read[k])setRead(mt.m.slug,mt.n,true)}
+  store.set("stars",stars);if(st)st.innerHTML=studied(k);row.querySelectorAll("[data-st]").forEach(function(x){x.classList.toggle("on",+x.dataset.st<=v)})});
 function lastSeen(k){return Math.max(hz[k]||0,rts[k]&&rts[k]>1e9?rts[k]:0)}
 function dueAt(k){var l=lastSeen(k);if(!l)return Infinity;return l+IVL[stars[k]||0]*864e5}
 function startOfToday(){var d=new Date();d.setHours(0,0,0,0);return d.getTime()}
@@ -446,7 +498,7 @@ function viewDownload(){
   var bo=$("#bOff");if(bo)bo.onclick=function(){offline(bo,$("#offS"))};
 }
 function offline(btn,out){
-  btn.disabled=true;var urls=["./","index.html","style.css?v=4","app.js?v=5","config.js","data/meta.js","manifest.webmanifest","icons/icon-192.png"].concat(META.map(function(m){return "data/"+m.slug+".js"}));
+  btn.disabled=true;var urls=["./","index.html","style.css?v=5","app.js?v=6","config.js","data/meta.js","manifest.webmanifest","icons/icon-192.png"].concat(META.map(function(m){return "data/"+m.slug+".js"}));
   caches.open("shasclair-v1").then(function(c){var i=0,fail=0;
     (function next(){if(i>=urls.length){out.textContent=fail?"Terminé, "+fail+" fichier(s) manquant(s). Réessayez.":"Terminé : lecture hors ligne disponible.";btn.disabled=false;return}
       out.textContent="Téléchargement "+(i+1)+" sur "+urls.length+"…";
@@ -617,7 +669,7 @@ window.addEventListener("scroll",function(){var a=$("article");if(!a){return}var
 },{passive:true});
 if(swOK()){try{navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}}
 (function(){var h=(location.hash||"").replace(/^#/,"");if(!h){var last=store.get("last",null),go=null;
-  if(last&&bySlug[last.slug])go=isRead(last.slug,last.n)?nextDaf():last.slug+"-"+last.n;else go=nextDaf();
+  if(last&&bySlug[last.slug])go=isRead(last.slug,last.n)&&!pos[last.slug+"-"+last.n]?nextDaf():last.slug+"-"+last.n;else go=nextDaf();
   if(go){try{history.replaceState(null,"","#"+go)}catch(e){}if(!location.hash)location.hash=go}}})();
 route();
 })();

@@ -1,6 +1,6 @@
 /* Shas en Clair : hors ligne + notification quotidienne */
-var CACHE="shasclair-v5";
-self.addEventListener("install",function(e){self.skipWaiting();e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(["./","index.html","style.css?v=4","app.js?v=5","config.js","data/meta.js","manifest.webmanifest","icons/icon-192.png"]).catch(function(){})}))});
+var CACHE="shasclair-v6";
+self.addEventListener("install",function(e){self.skipWaiting();e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(["./","index.html","style.css?v=5","app.js?v=6","config.js","data/meta.js","manifest.webmanifest","icons/icon-192.png"]).catch(function(){})}))});
 self.addEventListener("activate",function(e){e.waitUntil(self.clients.claim())});
 self.addEventListener("fetch",function(e){var r=e.request;if(r.method!=="GET"||new URL(r.url).origin!==location.origin)return;
   e.respondWith(caches.open(CACHE).then(function(c){return c.match(r).then(function(hit){

@@ -231,14 +231,6 @@ u.cm:hover{filter:brightness(1.2);background:color-mix(in srgb,var(--tc) 18%,tra
 
 .hal{margin-top:1.4em}.halnote{font-size:.82em;opacity:.75;margin:.6em 0 .4em}
 /* Objectif du jour */
-.goal{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:16px 0;padding:14px 16px;border:1px solid var(--line,#d8dde6);border-left:5px solid #3d4fb8;border-radius:12px;background:var(--card,#f6f8fc)}
-.goal.ok{border-left-color:#2f8f4e}
-.goal .gtop{display:flex;align-items:center;gap:12px}
-.goal .gdots{display:flex;gap:6px}
-.goal .gd{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:2px solid #3d4fb8;color:#3d4fb8;font-weight:700;font-size:.9rem}
-.goal .gd.on{background:#2f8f4e;border-color:#2f8f4e;color:#fff}
-.goal .gsub{opacity:.75;font-size:.9em}
-#dgoal .goal{margin-top:8px}
 /* En-tête compact sur téléphone, caché pendant la lecture */
 .top{transition:transform .25s ease}
 @media (max-width:640px){
@@ -252,12 +244,8 @@ u.cm:hover{filter:brightness(1.2);background:color-mix(in srgb,var(--tc) 18%,tra
   .ic{min-width:30px;height:30px;font-size:.78rem;padding:0 4px}
   .top.hid{transform:translateY(-110%)}
 }
-.goal .gd.big{width:auto;min-width:52px;padding:0 10px;border-radius:16px}
-.goal .gset{margin-top:6px;font-size:.85em;display:flex;align-items:center;gap:6px;opacity:.9}
-.goal .gset .ic{min-width:28px;height:28px;padding:0}
 .jesuis{font-size:.85em;margin:6px 0 0;opacity:.8}
 .jesuis a{color:inherit}
-.goal .gbtns{display:flex;flex-wrap:wrap;gap:8px}
 .pager.ptop{margin:10px 0 4px}
 /* Étoiles, Sefaria, Hazara */
 .rate{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:42rem;margin:14px auto 0;font-family:var(--head);font-weight:600}
@@ -331,4 +319,20 @@ button.chip{cursor:pointer}
 .ettr{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;margin:8px 0;font-family:var(--head)}
 .ettr summary{cursor:pointer;padding:13px 0}
 .ettr .daflist{margin:0 0 14px}
-.goal+.hero{margin-top:0}
+.etud+.hero,.hbtns+.hero{margin-top:0}
+.hbtns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.etst{font-weight:500;font-size:.92rem;color:var(--muted)}
+.etst b{color:var(--good)}
+/* Marque-page */
+.mkb{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:35;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:1.25rem;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.mkb.on{border:2px solid var(--mark)}
+.mkd{background:color-mix(in srgb,var(--mark) 20%,transparent);box-shadow:-6px 0 0 var(--mark);scroll-margin-top:90px}
+.mkd::before{content:"🔖 "}
+.mkpick article{cursor:pointer}
+.mkpick .mkb{display:none}
+.mkm{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.pktoast button{background:none;border:0;padding:4px 0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
+#mkhint,.postoast{width:max-content;text-align:center}
+@media print{.mkb,.pktoast{display:none!important}}
+.mkb.off{display:none}
+.postoast{bottom:calc(76px + env(safe-area-inset-bottom))}
