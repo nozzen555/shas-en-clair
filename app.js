@@ -28,13 +28,36 @@ function goalBox(){var t=doneOn(dkey(Date.now())),s=streak(),nx=nextDaf(),ok=t>=
   if(nx){var mm=/^([a-z-]+?)-(\d+)$/.exec(nx);lbl=bySlug[mm[1]].name+" "+mm[2]}
   var dots="";if(GOAL<=6){for(var i=0;i<GOAL;i++)dots+='<span class="gd'+(i<t?" on":"")+'">'+(i<t?"✓":i+1)+"</span>"}else dots='<span class="gd big'+(ok?" on":"")+'">'+Math.min(t,GOAL)+"/"+GOAL+"</span>";
   var box='<div class="gtop"><div class="gdots">'+dots+'</div><div><b>'+(ok?"Objectif du jour atteint !":"Objectif du jour : "+GOAL+" dapim")+'</b><br><span class="gsub">'+t+" terminé"+(t>1?"s":"")+" aujourd’hui"+(s?" · série de "+s+" jour"+(s>1?"s":""):"")+'</span><div class="gset">Objectif par jour : <button type="button" class="ic" data-g="-1" aria-label="Diminuer l’objectif">−</button> <b>'+GOAL+'</b> <button type="button" class="ic" data-g="1" aria-label="Augmenter l’objectif">+</button></div></div></div>';
-  var last=store.get("last",null),lk=last&&bySlug[last.slug]?last.slug+"-"+last.n:null,bt="";
-  if(lk&&lk!==nx)bt+='<a class="btn'+(nx?" alt":"")+'" href="#'+lk+'">Dernier consulté : '+esc(bySlug[last.slug].name+" "+last.n)+"</a>";
+  var bt="";
   if(nx)bt+='<a class="btn" href="#'+nx+'">'+(t?"Continuer : ":"Reprendre : ")+esc(lbl)+"</a>";
   if(isApp()&&pushOK()&&!pushOn())bt+='<button class="btn alt" type="button" data-push="1">🔔 Rappel quotidien</button>';
   var hd=hzDue().length;if(hd)bt+='<a class="btn alt" href="#hazara">Hazara : '+hd+" daf"+(hd>1?"im":"")+"</a>";
   return '<div class="goal'+(ok?" ok":"")+'">'+box+(bt?'<div class="gbtns">'+bt+"</div>":"")+"</div>"}
 document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-push]"))return enablePush();var b=e.target.closest&&e.target.closest("[data-g]");if(!b)return;GOAL=Math.max(1,Math.min(30,GOAL+(+b.dataset.g)));store.set("goal",GOAL);document.querySelectorAll(".goal").forEach(function(g){g.outerHTML=goalBox()})});
+/* « Déjà étudié » : dapim ouverts (hist, clé → date) et dapim terminés (read/rts) */
+var hist=store.get("hist",{});
+/* première visite avec cette fonction : garder le dernier daf consulté avant qu’un autre le remplace */
+(function(){var l=store.get("last",null),t=1,k;if(!l||!bySlug[l.slug]||Object.keys(hist).length)return;for(k in rts)if(rts[k]>t)t=rts[k];hist[l.slug+"-"+l.n]=t+1;store.set("hist",hist)})();
+function pk(k){var mt=/^([a-z-]+?)-(\d+)$/.exec(k),m=mt&&bySlug[mt[1]];return m&&+mt[2]>=m.first&&+mt[2]<=m.last?{k:k,m:m,n:+mt[2]}:null}
+function histAdd(slug,n){hist[slug+"-"+n]=Date.now();var ks=Object.keys(hist).sort(function(a,b){return hist[b]-hist[a]});ks.slice(200).forEach(function(k){delete hist[k]});store.set("hist",hist)}
+function recent(){var t={},k;for(k in rts)if(read[k]&&rts[k]>1e9)t[k]=rts[k];for(k in hist)t[k]=Math.max(t[k]||0,hist[k]);
+  var out=Object.keys(t).map(function(k){var x=pk(k);if(x)x.t=t[k];return x}).filter(Boolean).sort(function(a,b){return b.t-a.t});
+  var last=store.get("last",null),x=last&&pk(last.slug+"-"+last.n);
+  if(x){var o=out.filter(function(y){return y.k===x.k})[0];x.t=o?o.t:0;out=[x].concat(out.filter(function(y){return y.k!==x.k}))}
+  return out}
+function ago(t){if(!(t>1e9))return "";var k=dkey(t),d=new Date();if(k===dkey(d))return "aujourd’hui";d.setDate(d.getDate()-1);return k===dkey(d)?"hier":new Date(t).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}
+function etLast(x){var w=ago(x.t);return '<a class="etlast" style="--tc:'+tcol(x.m)+'" href="#'+x.k+'"><span><small>Dernier daf ouvert'+(w?" · "+w:"")+'</small><b>'+esc(x.m.name)+" "+x.n+(read[x.k]?" ✓":"")+'</b></span><span class="etgo">Rouvrir →</span></a>'}
+function etudieBox(){var r=recent();if(!r.length)return "";
+  return '<section class="etud" aria-label="Déjà étudié"><div class="ethd"><h2>Déjà étudié</h2><a href="#etudie">Tout voir</a></div>'+etLast(r[0])+
+  (r.length>1?'<div class="etchips">'+r.slice(1,5).map(function(x){return '<a href="#'+x.k+'">'+esc(x.m.name)+" "+x.n+(read[x.k]?" ✓":"")+"</a>"}).join("")+"</div>":"")+"</section>"}
+function viewEtudie(){
+  navOn("etudie");setTc("");document.title="Déjà étudié · Shas en Clair";prog.style.width="0";
+  var r=recent(),tr=META.filter(countRead);
+  setMain('<div class="page etpage"><h1>Déjà étudié</h1>'+(r.length?etLast(r[0]):"<p>Aucun daf ouvert pour l’instant. Les dapim que vous lisez apparaîtront ici.</p>")+
+  (r.length>1?'<h2>Ouverts récemment</h2><ul class="etlist">'+r.slice(1,31).map(function(x){return '<li><a href="#'+x.k+'"><b>'+esc(x.m.name)+" "+x.n+"</b><span>"+(read[x.k]?"terminé ✓ · ":"")+ago(x.t)+"</span></a></li>"}).join("")+"</ul>":"")+
+  "<h2>Dapim terminés</h2>"+(tr.length?tr.map(function(m){var l="";for(var n=m.first;n<=m.last;n++)if(isRead(m.slug,n))l+='<a class="dn done" href="#'+m.slug+"-"+n+'">'+n+"</a>";
+    return '<details class="ettr" style="--tc:'+tcol(m)+'"><summary><b>'+esc(m.name)+"</b> · "+countRead(m)+" sur "+m.count+'</summary><div class="daflist">'+l+"</div></details>"}).join(""):"<p>En bas de chaque daf, touchez « J’ai terminé ce daf » pour le retrouver ici.</p>")+"</div>");
+}
 function countRead(m){var c=0;for(var n=m.first;n<=m.last;n++)if(isRead(m.slug,n))c++;return c}
 function verified(m,n){return m.verified&&n>=m.verified[0]&&n<=m.verified[1]}
 
@@ -61,14 +84,12 @@ function navOn(r){document.querySelectorAll(".nav a").forEach(function(a){a.clas
 function viewHome(){
   navOn("accueil");setTc("");document.title="Shas en Clair";prog.style.width="0";
   var tot=0,w=0,rd=0;META.forEach(function(m){tot+=m.count;w+=m.words;rd+=countRead(m)});
-  var last=store.get("last",null),resume="";
-  if(last&&bySlug[last.slug]){resume='<div class="resume"><div><b>Reprendre</b><br>'+esc(bySlug[last.slug].name)+" · daf "+last.n+'</div><a class="btn" href="#'+last.slug+"-"+last.n+'">Continuer la lecture</a></div>'}
   var SED=[["Zeraïm","les semences"],["Moëd","les fêtes"],["Nashim","les femmes"],["Nezikin","les dommages"],["Kodachim","les choses saintes"],["Tohorot","les puretés"]];
   var card=function(m){var r=countRead(m),p=Math.round(100*r/m.count);
     return '<a class="tcard" style="--tc:'+tcol(m)+'" href="#'+m.slug+'"><span class="he" lang="he">'+m.he+'</span><span class="nm">'+m.name+'</span><span class="ds">Daf '+m.first+" à "+m.last+" · "+m.count+' dafim · environ '+mins(m.words/m.count)+' min par daf</span><span class="ds">'+r+" lus sur "+m.count+'</span><span class="bar"><i style="width:'+p+'%"></i></span></a>'};
   var secs=SED.map(function(sd,k){var ms=META.filter(function(m){return (m.seder||"Nashim")===sd[0]});if(!ms.length)return "";var nd=ms.reduce(function(a,m){return a+m.count},0);return '<details class="seder" id="sd'+k+'" style="--tc:'+SCOL[sd[0]]+'"><summary><h2><span class="sn">'+(k+1)+'</span>Seder '+sd[0]+' <small>'+sd[1]+' · '+ms.length+' traité'+(ms.length>1?'s':'')+' · '+nd+' dafim</small></h2></summary><div class="grid">'+ms.map(card).join("")+'</div></details>'}).join("");
   var sbar='<nav class="sbar" aria-label="Les six sedarim">'+SED.map(function(sd,k){return META.some(function(m){return (m.seder||"Nashim")===sd[0]})?'<a href="#" data-sd="sd'+k+'" style="--tc:'+SCOL[sd[0]]+'">'+sd[0]+'</a>':""}).join("")+'</nav>';
-  setMain(goalBox()+(nextDaf()?"":resume)+'<section class="hero"><div class="heroin"><span class="eyebrow">Talmud de Babylone</span><h1>Le Talmud, daf par daf, en quelques minutes.</h1><p>Chaque daf est expliqué en français simple, dans l’ordre de la Guemara : la question posée, les avis, les objections, les réponses et ce qui est tranché ou non. Aucune connaissance préalable n’est nécessaire.</p>'+
+  setMain(etudieBox()+goalBox()+'<section class="hero"><div class="heroin"><span class="eyebrow">Talmud de Babylone</span><h1>Le Talmud, daf par daf, en quelques minutes.</h1><p>Chaque daf est expliqué en français simple, dans l’ordre de la Guemara : la question posée, les avis, les objections, les réponses et ce qui est tranché ou non. Aucune connaissance préalable n’est nécessaire.</p>'+
   '<ul class="stats"><li><b>'+tot+'</b>dafim en ligne</li><li><b>'+META.length+'</b>traités disponibles</li><li><b>'+Math.round(w/WPM/60)+' h</b>de lecture au total</li><li><b>'+rd+'</b>dafim lus par vous</li></ul></div></section>'+sbar+
   secs+
   '<p class="soon">Le Shas complet est en ligne : les 37 traités du Talmud de Babylone. Une version 2, encore plus détaillée et vérifiée, est en préparation.</p>'+
@@ -99,7 +120,7 @@ function viewDaf(m,n){
   load(m.slug).then(function(data){
     var d=data[n-m.first];if(!d)return viewHome();
     document.title=m.name+" "+n+" · Shas en Clair";
-    store.set("last",{slug:m.slug,n:n});
+    store.set("last",{slug:m.slug,n:n});histAdd(m.slug,n);
     var ok=verified(m,n);
     var toc=d.secs.map(function(s,i){return '<li><a href="#" data-go="s'+i+'">'+plain(s[0]).replace(/^\d+\.\s*/,"")+"</a></li>"}).join("");
     var body=d.secs.map(function(s,i){return '<section id="s'+i+'"><h2>'+s[0]+"</h2>"+s[1].map(renderItem).join("")+'<button class="aib" type="button" data-ai="'+i+'" hidden>✦ Mieux comprendre cette partie</button></section>'}).join("");
@@ -425,7 +446,7 @@ function viewDownload(){
   var bo=$("#bOff");if(bo)bo.onclick=function(){offline(bo,$("#offS"))};
 }
 function offline(btn,out){
-  btn.disabled=true;var urls=["./","index.html","style.css?v=3","app.js?v=4","config.js","data/meta.js","manifest.webmanifest","icons/icon-192.png"].concat(META.map(function(m){return "data/"+m.slug+".js"}));
+  btn.disabled=true;var urls=["./","index.html","style.css?v=4","app.js?v=5","config.js","data/meta.js","manifest.webmanifest","icons/icon-192.png"].concat(META.map(function(m){return "data/"+m.slug+".js"}));
   caches.open("shasclair-v1").then(function(c){var i=0,fail=0;
     (function next(){if(i>=urls.length){out.textContent=fail?"Terminé, "+fail+" fichier(s) manquant(s). Réessayez.":"Terminé : lecture hors ligne disponible.";btn.disabled=false;return}
       out.textContent="Téléchargement "+(i+1)+" sur "+urls.length+"…";
@@ -577,6 +598,7 @@ function route(){
   if(hsh==="don")return viewHome();
   if(hsh==="avis")return viewAvis();
   if(hsh==="apropos")return viewAbout();
+  if(hsh==="etudie")return viewEtudie();
   if(hsh==="hazara")return viewHazara();
   if(hsh==="passages")return viewPassages();
   if(hsh==="partager")return viewShare();
