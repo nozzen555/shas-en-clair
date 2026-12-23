@@ -219,7 +219,7 @@ function caps(){if(capP)return capP;
     if(USR&&USR.isOwner)return USR.isOwner().then(function(o){OWNER=!!o},function(){})});
   return capP}
 function san(t){return esc(String(t)).replace(/&lt;(\/?)(b|i)&gt;/g,"<$1$2>").replace(/&lt;br\s*\/?&gt;/g,"<br>")}
-function md(t){return esc(t).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/^#+\s*/gm,"").replace(/^[-•]\s+/gm,"• ").replace(/\n/g,"<br>")}
+function md(t){return esc(t).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/^#+\s*(.+)$/gm,"<b class=\"mdh\">$1</b>").replace(/^[-•]\s+/gm,"• ").replace(/\n/g,"<br>")}
 function rid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function dbGet(path){if(!DB)return Promise.resolve(null);return Promise.race([DB.doc(path).get().then(function(x){return x.exists?x.data():null},function(){return null}),new Promise(function(r){setTimeout(function(){r(null)},8000)})])}
 function dbSet(path,data){if(!DB)return Promise.resolve(false);return DB.doc(path).set(data).then(function(){return true},function(){return false})}
@@ -249,12 +249,11 @@ function hzDue(){var end=startOfToday()+864e5;return hzList().filter(function(x)
 function aiSetup(m,n,d){
   var zone=$("#daffull");
   caps().then(function(){
-    if(!AI){main.querySelectorAll(".aib").forEach(function(b){b.hidden=false;b.onclick=noAI});return}
-    main.querySelectorAll(".aib").forEach(function(b){b.hidden=false;b.onclick=function(){var i=+b.dataset.ai,sec=d.secs[i];
-      aiOpen(m,n,d,{q:"Explique-moi plus clairement et plus en détail cette partie du daf : « "+plain(sec[0])+" ».\n\nTexte de cette partie :\n"+plain(sec[1].map(function(x){return typeof x==="string"?x:(x[0]==="box"?x[1]:x.join(" ; "))}).join("\n")),label:"Mieux comprendre : "+plain(sec[0]).replace(/^\d+\.\s*/,""),cache:"expl/"+K(m,n)+"-s"+i})}});
+    main.querySelectorAll(".aib").forEach(function(b){b.hidden=false;b.onclick=function(){aiChoice(m,n,d,+b.dataset.ai)}});
     var box=$("#aiask");box.hidden=false;
     var go=function(){var q=$("#aiq").value.trim();if(!q){$("#aiq").focus();return}aiOpen(m,n,d,{q:q,label:q,share:true});$("#aiq").value=""};
     $("#aigo").onclick=go;$("#aiq").onkeydown=function(e){if(e.key==="Enter")go()};
+    if(!AI)return;
     var fb=$("#aisel");if(!fb){fb=document.createElement("button");fb.id="aisel";fb.type="button";fb.className="aisel";fb.textContent="✦ Expliquer ce passage";fb.hidden=true;document.body.appendChild(fb)}
     var pick=function(){var se=window.getSelection(),t=se?String(se).trim():"";var art=main.querySelector("article,#trout");var ok=false;
       if(t.length>=8&&se.rangeCount){var c=se.getRangeAt(0).commonAncestorContainer;main.querySelectorAll("article,#trout").forEach(function(z){if(z.contains(c))ok=true})}
@@ -279,22 +278,46 @@ function qaLoad(m,n){
 }
 
 var ART="https://claude.ai/artifact/KpGoHQ1b7ayRuh1LUzRj24";
-function noAI(){var inClaude=!!(window.claude&&window.claude.use);
-  modal('<h3>✦ Mieux comprendre</h3><p>'+(inClaude?"Les explications par l’IA demandent d’être connecté à un compte claude.ai (gratuit). Connectez-vous, puis rechargez la page.":"Les explications par l’IA fonctionnent sur la version en ligne du site, ouverte depuis claude.ai avec un compte connecté.")+'</p><div class="mrow">'+(inClaude?"":'<a class="btn" href="'+ART+location.hash+'" target="_blank" rel="noopener">Ouvrir ce daf sur claude.ai</a>')+'<button class="btn alt" id="mx" type="button">Fermer</button></div>');$("#mx").onclick=closeModal}
+/* Deux niveaux : explication simple, ou suguia complète d'après le texte de la Guemara. Toujours sur le compte Claude du lecteur. */
+function secText(sec){return plain(sec[1].map(function(x){return typeof x==="string"?x:(x[0]==="box"?x[1]:x.join(" ; "))}).join("\n"))}
+function aiChoice(m,n,d,i){var sec=d.secs[i],ti=plain(sec[0]).replace(/^\d+\.\s*/,"");
+  modal('<h3 class="aih">✦ Mieux comprendre</h3><p class="aisub">'+esc(ti)+'</p><div class="aich"><button type="button" id="c1"><b>Explication simple</b><span>Les mêmes idées, dites plus clairement, avec un exemple.</span></button><button type="button" id="c2"><b>Suguia complète</b><span>Toute la discussion, étape par étape, d’après le texte de la Guemara et Rachi, sans rien sauter.</span></button></div><p class="ainote">L’IA répond avec votre propre compte Claude, gratuit ou payant.</p><div class="mrow"><button class="btn alt" id="mx" type="button">Fermer</button></div>');
+  $("#mx").onclick=closeModal;
+  $("#c1").onclick=function(){aiOpen(m,n,d,{q:"Explique-moi plus clairement et plus en détail cette partie du daf : « "+plain(sec[0])+" ».\n\nTexte de cette partie :\n"+secText(sec),label:"Mieux comprendre : "+ti,cache:"expl/"+K(m,n)+"-s"+i})};
+  $("#c2").onclick=function(){var tok={};aiChoice.t=tok;
+    modal('<h3 class="aih">✦ Suguia complète</h3><p>Chargement du texte de la Guemara…</p><div class="mrow"><button class="btn alt" id="mx" type="button">Fermer</button></div>');$("#mx").onclick=function(){aiChoice.t=null;closeModal()};
+    window.SUGUIA.prompt(m,n,ti,secText(sec)).then(function(p){if(aiChoice.t!==tok||$("#modal").hidden)return;aiOpen(m,n,d,{full:p,q:"Suguia complète : "+ti+"\n"+secText(sec),label:"Suguia complète : "+ti,cache:"expl/"+K(m,n)+"-s"+i+"-full"})},
+      function(){if(aiChoice.t!==tok||$("#modal").hidden)return;modal('<h3 class="aih">✦ Suguia complète</h3><p>Le texte de la Guemara n’a pas pu être chargé. Vérifiez votre connexion, puis réessayez.</p><div class="mrow"><button class="btn" id="mr" type="button">Réessayer</button><button class="btn alt" id="mx" type="button">Fermer</button></div>');$("#mx").onclick=closeModal;$("#mr").onclick=function(){aiChoice(m,n,d,i);$("#c2").click()}})}}
+/* Le lecteur pose la demande dans son propre Claude : on copie, il colle. Aucun mot de passe ni clé ne passe par le site. */
+function handoff(m,n,o,txt){var ref=m.name+" "+n,go="https://claude.ai/new?q="+encodeURIComponent((o.full?"Écris la suguia complète de ":"Aide-moi à comprendre ")+ref+", en suivant les instructions du texte que je colle ici :\n\n");
+  modal('<h3 class="aih">✦ '+esc(o.label)+'</h3><p class="aisub">Votre demande est prête'+(o.full?", avec le texte de la Guemara":"")+'. La réponse s’écrit dans votre propre compte Claude. Si vous n’en avez pas, vous pouvez en créer un gratuitement.</p><ol class="hstep"><li><button class="btn" id="hc" type="button">Copier la demande</button></li><li><a class="btn alt" id="hg" href="'+esc(go)+'" target="_blank" rel="noopener">Ouvrir Claude ↗</a></li><li>Dans Claude, <b>collez</b> puis envoyez.'+(o.full?" Si la réponse finit par « À SUIVRE », écrivez « continue ».":"")+'</li></ol><p id="hm" class="ainote" role="status"></p><details class="hsee"><summary>Voir la demande</summary><textarea id="ht" readonly rows="6"></textarea></details><p class="ainote">L’IA peut se tromper. Pour la halakha pratique, consultez un rav.</p><div class="mrow"><button class="btn alt" id="mx" type="button">Fermer</button></div>');
+  $("#ht").value=txt;$("#mx").onclick=closeModal;
+  function ok(){$("#hm").textContent="Demande copiée. Ouvrez maintenant Claude.";$("#hc").textContent="Copié ✓";$("#hc").className="btn alt";$("#hg").className="btn"}
+  function ko(){var t=$("#ht");$(".hsee").open=true;t.focus();t.select();var y=false;try{y=document.execCommand("copy")}catch(e){}if(y)ok();else $("#hm").textContent="Copie refusée par l’appareil : le texte est sélectionné ci-dessous, copiez-le à la main."}
+  $("#hc").onclick=function(){try{navigator.clipboard.writeText(txt).then(ok,ko)}catch(e){ko()}}}
 function aiOpen(m,n,d,o){
   var ctx=AIRULES+"\n\nVoici la synthèse en français du daf "+n+" du traité "+m.name+" (Talmud de Babylone) :\n<<<\n"+dafText(d)+"\n>>>\n\n";
-  var turns=[{role:"user",content:ctx+"Demande du lecteur : "+o.q}],ctl=null,first=true;
+  if(o.full)ctx=o.full;
+  var turns=[{role:"user",content:o.full?ctx:ctx+"Demande du lecteur : "+o.q}],ctl=null,first=true,acc=[];
+  function hand(){handoff(m,n,o,turns[0].content)}
+  if(!AI&&!(o.cache&&DB))return hand();
   modal('<h3 class="aih">✦ '+esc(o.label)+'</h3><div id="aiout" class="aiout" aria-live="polite"></div><div class="airow"><input id="aif" type="text" placeholder="Une autre question ? (ex. : donne un exemple)"><button class="btn" id="aifg" type="button">Envoyer</button></div><div class="mrow"><button class="btn alt" id="aist" type="button">Arrêter</button><button class="btn alt" id="aix" type="button">Fermer</button></div><p class="ainote">Réponse générée par une IA : utile pour comprendre, mais elle peut se tromper. Les réponses sont partagées avec les autres lecteurs. Pour la halakha pratique, consultez un rav.</p>');
-  var out=$("#aiout");
+  var out=$("#aiout");if(o.full){out.classList.add("long");$("#modal").onclick=null}/* long et payé par le lecteur : pas de fermeture par un clic à côté */
+  if(!AI){$("#aif").parentNode.hidden=true;$("#aist").hidden=true}
+  function mine(el){var b=document.createElement("button");b.type="button";b.className="btn alt";b.textContent="Continuer dans mon Claude";b.onclick=hand;el.appendChild(document.createElement("br"));el.appendChild(b)}
   function bubble(cls,txt){var e=document.createElement("div");e.className=cls;e.textContent=txt;out.appendChild(e);out.scrollTop=out.scrollHeight;return e}
-  function fmt(el,t){el.innerHTML=md(t);out.scrollTop=out.scrollHeight}
-  function ask(){var a=bubble("aia","Réflexion…");ctl=new AbortController();$("#aifg").disabled=true;
+  function fmt(el,t){el.innerHTML=md(t);if(!o.full)out.scrollTop=out.scrollHeight}
+  function suite(){var nb=bubble("ainote","La suguia n’est pas finie. "),cb=document.createElement("button");cb.type="button";cb.className="btn";cb.textContent="Lire la suite";cb.onclick=function(){if($("#aifg").disabled)return;out.removeChild(nb);turns.push({role:"user",content:"Continue exactement là où tu t’es arrêté, sans rien répéter ni sauter, jusqu’à la fin de la suguia."});ask(true)};nb.appendChild(cb)}
+  function ask(cont){if(!AI)return hand();var a=bubble("aia",o.full&&(first||cont)?"Lecture de la suguia… La réponse complète peut prendre quelques minutes.":"Réflexion…");ctl=new AbortController();$("#aifg").disabled=true;
     AI(turns,{onText:function(x){fmt(a,x.text)},signal:ctl.signal,cache:false}).then(function(r){fmt(a,r.text);turns.push({role:"assistant",content:r.text});
-      if(first){first=false;var rec={a:r.text,ts:Date.now(),k:K(m,n),label:o.label.slice(0,200),q:o.q.slice(0,2000)};
+      if(o.full&&(first||cont)){first=false;var more=r.truncated||/À SUIVRE[\s.*]*$/.test(r.text);acc.push(r.text.replace(/\s*\**À SUIVRE[\s.*]*$/,""));
+        if(more)suite();
+        else if(o.cache)dbSet(o.cache,{a:acc.join("\n\n"),ts:Date.now(),k:K(m,n),label:o.label.slice(0,200),q:o.q.slice(0,2000)})}
+      else if(first){first=false;var rec={a:r.text,ts:Date.now(),k:K(m,n),label:o.label.slice(0,200),q:o.q.slice(0,2000)};
         if(o.cache)dbSet(o.cache,rec);else if(o.share)dbSet("qa/"+rid(),rec).then(function(){qaLoad(m,n)})}
     },function(e){var msg=errMsg(e);
-      if(e&&e.text){fmt(a,e.text+"\n\n("+msg+")");turns.push({role:"assistant",content:e.text})}else{a.textContent=msg;turns.pop()}
-      if(e&&e.code==="not_granted"){main.querySelectorAll(".aib").forEach(function(b){b.hidden=true});var bx=$("#aiask");if(bx)bx.hidden=true}
+      if(e&&e.text){fmt(a,e.text+"\n\n("+msg+")");turns.push({role:"assistant",content:e.text});if(o.full&&(first||cont)){first=false;acc.push(e.text);suite()}}else{a.textContent=msg;if(turns.length>1)turns.pop()}
+      if(!e||(e.code!=="cancelled"&&e.code!=="refused"))mine(a);
     }).then(function(){var g=$("#aifg");if(g)g.disabled=false})}
   function start(){
     if(!o.cache||!DB)return ask();
@@ -498,7 +521,7 @@ function viewDownload(){
   var bo=$("#bOff");if(bo)bo.onclick=function(){offline(bo,$("#offS"))};
 }
 function offline(btn,out){
-  btn.disabled=true;var urls=["./","index.html","style.css?v=5","app.js?v=6","config.js","data/meta.js","manifest.webmanifest","icons/icon-192.png"].concat(META.map(function(m){return "data/"+m.slug+".js"}));
+  btn.disabled=true;var urls=["./","index.html","style.css?v=6","app.js?v=7","config.js","suguia.js?v=1","data/meta.js","manifest.webmanifest","icons/icon-192.png"].concat(META.map(function(m){return "data/"+m.slug+".js"}));
   caches.open("shasclair-v1").then(function(c){var i=0,fail=0;
     (function next(){if(i>=urls.length){out.textContent=fail?"Terminé, "+fail+" fichier(s) manquant(s). Réessayez.":"Terminé : lecture hors ligne disponible.";btn.disabled=false;return}
       out.textContent="Téléchargement "+(i+1)+" sur "+urls.length+"…";

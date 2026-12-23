@@ -336,3 +336,16 @@ button.chip{cursor:pointer}
 @media print{.mkb,.pktoast{display:none!important}}
 .mkb.off{display:none}
 .postoast{bottom:calc(76px + env(safe-area-inset-bottom))}
+/* Mieux comprendre : choix et passage vers le Claude du lecteur */
+.aisub{margin:0;color:var(--muted);font-size:.92rem;line-height:1.5}
+.aich{display:grid;gap:10px;margin-top:14px}
+.aich button{display:block;width:100%;text-align:left;font:1rem var(--head);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:13px 15px;cursor:pointer}
+.aich button:hover,.aich button:focus-visible{border-color:var(--tc);background:var(--tcsoft)}
+.aich b{display:block;color:var(--tc)}
+.aich span{display:block;margin-top:3px;font-size:.9rem;line-height:1.45;color:var(--muted)}
+.hstep{margin:14px 0 0;padding-left:22px;display:grid;gap:12px;line-height:1.5}
+.hsee{margin-top:8px;font-size:.88rem}
+.hsee textarea{font-size:.8rem!important;margin-top:6px}
+.aiout.long{max-height:68vh}
+.aia .mdh{display:inline-block;margin-top:.5em;color:var(--tc);font-family:var(--head)}
+.airow[hidden]{display:none}
