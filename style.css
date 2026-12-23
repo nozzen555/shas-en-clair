@@ -349,3 +349,16 @@ button.chip{cursor:pointer}
 .aiout.long{max-height:68vh}
 .aia .mdh{display:inline-block;margin-top:.5em;color:var(--tc);font-family:var(--head)}
 .airow[hidden]{display:none}
+
+/* corrections participatives */
+.cosel{background:var(--ink);color:var(--paper)}
+.mbox .cosm{min-height:84px}
+.costat{margin:12px 0 0;font-size:.92rem}
+.cov{margin-top:14px;padding:10px 14px;border:1px solid var(--line);border-left:5px solid var(--muted);border-radius:0 10px 10px 0;font-size:.95rem}
+.cov.fonde{border-left-color:var(--good)}.cov.incertain{border-left-color:var(--warn)}
+.cov p{margin:.5em 0 0}.cosrc{color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
+.cornote{font:.88rem var(--head);color:var(--muted);margin-top:1.6em}
+.coh{border-top:1px solid var(--line);padding:14px 0}.coh p{margin:.45em 0}.cohd{font:600 .95rem var(--head)}
+.coh.off{opacity:.65}.coav{color:var(--muted)}
+@media print{.cosel,.cornote{display:none!important}}
+/* fin corrections participatives */

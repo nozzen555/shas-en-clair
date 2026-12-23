@@ -1,9 +1,9 @@
 /* Shas en Clair : hors ligne + notification quotidienne */
-var CACHE="shasclair-v7";
-self.addEventListener("install",function(e){self.skipWaiting();e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(["./","index.html","style.css?v=6","app.js?v=7","config.js","suguia.js?v=1","data/meta.js","manifest.webmanifest","icons/icon-192.png"]).catch(function(){})}))});
+var CACHE="shasclair-v8";
+self.addEventListener("install",function(e){self.skipWaiting();e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(["./","index.html","style.css?v=7","app.js?v=8","config.js","suguia.js?v=1","data/meta.js","data/corrections.js","manifest.webmanifest","icons/icon-192.png"]).catch(function(){})}))});
 self.addEventListener("activate",function(e){e.waitUntil(self.clients.claim())});
 self.addEventListener("fetch",function(e){var r=e.request;if(r.method!=="GET"||new URL(r.url).origin!==location.origin)return;
-  e.respondWith(caches.open(CACHE).then(function(c){return c.match(r).then(function(hit){
+  e.respondWith(caches.open(CACHE).then(function(c){return c.match(r).then(function(h){return h||caches.match(r)}).then(function(hit){
     var net=fetch(r).then(function(res){if(res&&res.ok)c.put(r,res.clone());return res}).catch(function(){return hit});
     return hit||net})}))});
 self.addEventListener("push",function(e){var d={};try{d=e.data?e.data.json():{}}catch(x){d={body:e.data&&e.data.text()}}
