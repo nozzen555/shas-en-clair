@@ -129,6 +129,20 @@ function h(html){var t=document.createElement("template");t.innerHTML=html.trim(
 function setMain(html){posLeave();main.innerHTML=html;window.scrollTo(0,0);try{main.focus({preventScroll:true})}catch(e){}}
 function navOn(r){document.querySelectorAll(".nav a").forEach(function(a){a.classList.toggle("on",a.dataset.r===r)})}
 
+/* >>> débutants (debutant.js) */
+var DEB=window.DEB||null,HOMEDAY="";
+function jourInfo(){if(!DEB)return null;var y=DEB.yomi(),t=y.absent?y.next:y,m=bySlug[t.slug];return m?{y:y,m:m,n:t.n,k:m.slug+"-"+t.n}:null}
+function jourCard(){var j=jourInfo();if(!j)return "";var d=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  return '<a class="jour" id="jour" style="--tc:'+tcol(j.m)+'" href="#'+j.k+'"><small>Daf du jour · '+d+'</small><span class="jl"><b>'+esc(j.m.name)+" "+j.n+(read[j.k]?" ✓":"")+'</b><span class="jgo">'+(read[j.k]?"Relire":"Lire")+' →</span></span><span class="jt"><span id="jmin">≈ '+mins(j.m.words/j.m.count)+' min de lecture</span><span id="jsub"></span></span>'+
+  (j.y.absent?'<span class="jx">Aujourd’hui, le Daf Yomi est au traité '+esc(j.y.absent)+", qui n’a pas de Guemara de Babylone et n’est pas dans l’application. Voici le prochain daf disponible.</span>":"")+"</a>"}
+/* durée exacte et sujets du daf : lus dans le traité, sans retarder l'accueil */
+function jourFill(){var j=jourInfo();if(!j)return;load(j.m.slug).then(function(data){var d=data[j.n-j.m.first],a=$("#jmin"),b=$("#jsub");if(!d||!a)return;a.textContent="≈ "+mins(d.w)+" min de lecture";
+  b.textContent=d.secs.map(function(s){return plain(s[0]).replace(/^\d+\.\s*/,"")}).slice(0,3).join(" · ")},function(){})}
+function debCard(){return DEB?'<a class="jour debc" href="#debute"><small>Première fois ?</small><span class="jl"><b>Je débute</b><span class="jgo">Commencer →</span></span><span class="jt"><span>La Guemara expliquée en 3 minutes, puis 5 dapim faciles</span></span></a>':""}
+function viewDebute(){if(!DEB)return viewHome();navOn("debute");setTc("");document.title="Je débute · Shas en Clair";prog.style.width="0";setMain(DEB.page(read))}
+function onHome(){return /^#?(accueil)?$/i.test(location.hash)&&!!$("#jour")}
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&onHome()&&HOMEDAY!==dkey(Date.now()))viewHome()});
+/* <<< débutants */
 function viewHome(){
   navOn("accueil");setTc("");document.title="Shas en Clair";prog.style.width="0";
   var tot=0,w=0,rd=0;META.forEach(function(m){tot+=m.count;w+=m.words;rd+=countRead(m)});
@@ -137,11 +151,13 @@ function viewHome(){
     return '<a class="tcard" style="--tc:'+tcol(m)+'" href="#'+m.slug+'"><span class="he" lang="he">'+m.he+'</span><span class="nm">'+m.name+'</span><span class="ds">Daf '+m.first+" à "+m.last+" · "+m.count+' dafim · environ '+mins(m.words/m.count)+' min par daf</span><span class="ds">'+r+" lus sur "+m.count+'</span><span class="bar"><i style="width:'+p+'%"></i></span></a>'};
   var secs=SED.map(function(sd,k){var ms=META.filter(function(m){return (m.seder||"Nashim")===sd[0]});if(!ms.length)return "";var nd=ms.reduce(function(a,m){return a+m.count},0);return '<details class="seder" id="sd'+k+'" style="--tc:'+SCOL[sd[0]]+'"><summary><h2><span class="sn">'+(k+1)+'</span>Seder '+sd[0]+' <small>'+sd[1]+' · '+ms.length+' traité'+(ms.length>1?'s':'')+' · '+nd+' dafim</small></h2></summary><div class="grid">'+ms.map(card).join("")+'</div></details>'}).join("");
   var sbar='<nav class="sbar" aria-label="Les six sedarim">'+SED.map(function(sd,k){return META.some(function(m){return (m.seder||"Nashim")===sd[0]})?'<a href="#" data-sd="sd'+k+'" style="--tc:'+SCOL[sd[0]]+'">'+sd[0]+'</a>':""}).join("")+'</nav>';
-  setMain(etudieBox()+homeBtns()+'<section class="hero"><div class="heroin"><span class="eyebrow">Talmud de Babylone</span><h1>Le Talmud, daf par daf, en quelques minutes.</h1><p>Chaque daf est expliqué en français simple, dans l’ordre de la Guemara : la question posée, les avis, les objections, les réponses et ce qui est tranché ou non. Aucune connaissance préalable n’est nécessaire.</p>'+
+  var neuf=!recent().length;HOMEDAY=dkey(Date.now());
+  setMain((neuf?"":etudieBox()+homeBtns()+'<div class="jours">'+jourCard()+debCard()+"</div>")+'<section class="hero"><div class="heroin"><span class="eyebrow">Talmud de Babylone</span><h1>Le Talmud, daf par daf, en quelques minutes.</h1><p>Chaque daf est expliqué en français simple, dans l’ordre de la Guemara : la question posée, les avis, les objections, les réponses et ce qui est tranché ou non. Aucune connaissance préalable n’est nécessaire.</p>'+(neuf?'<div class="jours">'+debCard()+jourCard()+"</div>":"")+
   '<ul class="stats"><li><b>'+tot+'</b>dafim en ligne</li><li><b>'+META.length+'</b>traités disponibles</li><li><b>'+Math.round(w/WPM/60)+' h</b>de lecture au total</li><li><b>'+rd+'</b>dafim lus par vous</li></ul></div></section>'+sbar+
   secs+
   '<p class="soon">Le Shas complet est en ligne : les 37 traités du Talmud de Babylone. Une version 2, encore plus détaillée et vérifiée, est en préparation.</p>'+
   '<div class="callout"><h2 style="margin-top:.6em">Sur téléphone ou hors ligne</h2><p>Le site s’adapte à l’écran, s’installe comme une application et peut être téléchargé pour lire sans connexion.</p><a class="btn alt" href="#telecharger">Télécharger et installer</a></div>');
+  jourFill();
   main.querySelectorAll("[data-sd]").forEach(function(x){x.onclick=function(e){e.preventDefault();var t=document.getElementById(x.dataset.sd);if(t){t.open=true;t.scrollIntoView({behavior:"smooth",block:"start"})}}});
 }
 
@@ -180,12 +196,13 @@ function viewDaf(m,n){
     var pdf=C.downloads?'<a class="btn alt" href="pdf/'+m.slug+"/"+n+'.pdf" download>PDF du daf</a>':"";
     setMain('<div class="dafhead"><nav class="crumbs" aria-label="Fil d’Ariane"><a href="#accueil">Traités</a><span>›</span><a href="#'+m.slug+'">'+m.name+"</a><span>›</span><span>Daf "+n+'</span></nav>'+
       '<div class="band"><span class="bnum">'+n+'</span><div><div class="bsub">'+m.name+' <span lang="he">'+m.he+"</span></div><h1>Daf "+n+'</h1></div></div><div class="chips"><span class="chip">≈ '+mins(d.w)+' min de lecture</span><span class="chip">'+d.secs.length+' parties</span><button class="chip lis" type="button" data-lis="1">🔊 Écouter la synthèse</button></div>'+
-      '<div class="pager ptop">'+prev+next+'</div><p class="plan">'+d.plan+'</p><ul class="toc" aria-label="Parties du daf">'+toc+"</ul></div>"+
+      '<div class="pager ptop">'+prev+next+'</div><p class="plan">'+d.plan+'</p>'+(DEB?DEB.hint():"")+'<ul class="toc" aria-label="Parties du daf">'+toc+"</ul></div>"+
       "<article>"+body+keep+hal+gl+"</article>"+
       '<div class="actions">'+pdf+'<button class="btn alt" id="bFix" type="button">Proposer une correction</button><button class="btn alt" id="bShare" type="button">Copier le lien</button></div>'+
       '<div class="rate"><span>Ma compréhension :</span>'+starRow(m.slug+"-"+n)+'<span id="etst" class="etst" role="status">'+studied(m.slug+"-"+n)+'</span></div><p class="sefl"><a class="btn alt" href="'+sefUrl(m.slug,n)+'" target="_blank" rel="noopener">Texte de la Guemara sur Sefaria ↗</a></p><p class="jesuis"><a href="#jesuis-'+m.slug+"-"+n+'">J’en suis à ce daf : marquer tous les dafim d’avant comme lus</a></p><p class="lisrow"><button class="btn alt lis" type="button" data-lis="1">🔊 Écouter la synthèse</button></p><section class="daffull" id="daffull" hidden></section><section class="qa" id="qa" hidden></section><div class="aiask" id="aiask" hidden><h2>Une question sur ce daf ?</h2><p>Posez votre question ou sélectionnez un passage du texte : l’IA vous l’explique plus simplement, avec des exemples.</p><div class="airow"><input id="aiq" type="text" placeholder="Ex. : je ne comprends pas pourquoi Rabbi Akiva dit cela"><button class="btn" id="aigo" type="button">Demander</button></div></div>'+
       '<div class="pager">'+prev+next+'</div><p class="note">Synthèse de la Guemara pour la lecture. Elle ne remplace pas le texte original pour la halakha pratique.</p><button id="bMk" class="mkb" type="button">🔖</button>');
     main.querySelectorAll("[data-go]").forEach(function(a){a.onclick=function(e){e.preventDefault();var t=document.getElementById(a.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})}});
+    if(DEB)DEB.terms([$(".plan"),$("article")],d.gloss);
     $("#bMk").onclick=mkButton;
     $("#bFix").onclick=function(){fixModal(m,n)};
     aiSetup(m,n,d);
@@ -512,7 +529,7 @@ function viewDownload(){
   var bo=$("#bOff");if(bo)bo.onclick=function(){offline(bo,$("#offS"))};
 }
 function offline(btn,out){
-  btn.disabled=true;var urls=["./","index.html","style.css?v=7","app.js?v=8","config.js","suguia.js?v=1","data/meta.js","data/corrections.js","manifest.webmanifest","icons/icon-192.png"].concat(META.map(function(m){return "data/"+m.slug+".js"}));
+  btn.disabled=true;var urls=["./","index.html","style.css?v=8","app.js?v=9","config.js","suguia.js?v=1","debutant.js?v=1","data/meta.js","data/corrections.js","manifest.webmanifest","icons/icon-192.png"].concat(META.map(function(m){return "data/"+m.slug+".js"}));
   caches.open("shasclair-v1").then(function(c){var i=0,fail=0;
     (function next(){if(i>=urls.length){out.textContent=fail?"Terminé, "+fail+" fichier(s) manquant(s). Réessayez.":"Terminé : lecture hors ligne disponible.";btn.disabled=false;return}
       out.textContent="Téléchargement "+(i+1)+" sur "+urls.length+"…";
@@ -737,6 +754,8 @@ function viewCorr(){
 function route(){
   var hsh=(location.hash||"").replace(/^#/,"").toLowerCase(),mt;
   if(!hsh||hsh==="accueil")return viewHome();
+  if(hsh==="debute")return viewDebute();
+  if(hsh==="jour"){var jr=jourInfo();if(!jr||jr.y.absent)return viewHome();history.replaceState(null,"","#"+jr.k);return route()}
   if(hsh==="recherche")return viewSearch();
   if(hsh==="telecharger")return viewDownload();
   if(hsh==="don")return viewHome();
