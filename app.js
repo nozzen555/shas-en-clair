@@ -578,7 +578,21 @@ function viewShare(){
   setMain('<div class="page"><h1>Partager l’application</h1><p>Fais découvrir Shas en Clair à quelqu’un qui veut étudier la Guemara en français. C’est gratuit et sans compte.</p><p><button class="btn" id="bSh" type="button">Partager le lien</button></p><input class="sbox" id="cpy" readonly aria-label="Adresse du site" value="'+esc(u)+'"><p>Pour envoyer un daf précis, ouvre-le et touche « Partager ce daf » : son sujet s’affichera dans le message.</p></div>');
   $("#bSh").onclick=function(){share("Le Talmud daf par daf, expliqué en français en quelques minutes :",u,this)};
 }
-var MORE=[["debute","Je débute","La Guemara en 3 minutes, puis 5 dapim faciles"],["jour","Daf du jour","Le Daf Yomi d’aujourd’hui"],["etudie","Déjà étudié","Les dapim ouverts, étudiés et tes marque-pages"],["hazara","Hazara","Réviser les dapim que tu as étudiés"],["passages","Mes passages","Ce que tu as gardé, classé par catégories"],["telecharger","Installer et télécharger","Sur le téléphone, et sans connexion"],["partager","Partager l’application",""],["avis","Donner ton avis",""],["corrections","Corrections","Ce qui a changé grâce aux lecteurs"],["apropos","À propos et fiabilité",""]];
+var MORE=[["debute","Je débute","La Guemara en 3 minutes, puis 5 dapim faciles"],["jour","Daf du jour","Le Daf Yomi d’aujourd’hui"],["etudie","Déjà étudié","Les dapim ouverts, étudiés et tes marque-pages"],["hazara","Hazara","Réviser les dapim que tu as étudiés"],["passages","Mes passages","Ce que tu as gardé, classé par catégories"],["telecharger","Installer et télécharger","Sur le téléphone, et sans connexion"],["transfert","Changer d’appareil","Emporter tes dapim étudiés, marque-pages et passages"],["partager","Partager l’application",""],["avis","Donner ton avis",""],["corrections","Corrections","Ce qui a changé grâce aux lecteurs"],["apropos","À propos et fiabilité",""]];
+/* emporter ses données : transfert.js */
+function viewTransfert(){
+  navOn("transfert");setTc("");document.title="Changer d’appareil · Shas en Clair";prog.style.width="0";
+  setMain('<div class="page"><h1>Changer d’appareil</h1><p>Tes dapim étudiés, tes marque-pages et tes passages restent sur cet appareil. Pour les retrouver ailleurs, envoie-toi ce lien et ouvre-le sur l’autre appareil.</p><p><button class="btn" id="bTr" type="button">Envoyer mon lien</button></p><p>Rien n’est effacé, ni ici ni là-bas : les deux sont réunis. Garde ce lien pour toi, car il contient aussi tes notes.</p></div>');
+  var b=$("#bTr");b.disabled=true;TRANSFERT.pack().then(function(d){b.disabled=false;b.onclick=function(){share("Mes données Shas en Clair (à ouvrir sur mon autre appareil) :",siteUrl()+"#recevoir="+d,b)}},function(){b.textContent="Indisponible sur ce navigateur"})}
+function recevoir(){
+  var mt=/^#recevoir=([zt][\w-]+)(?:&suite=([a-z0-9-]+))?$/i.exec(location.hash),go=(mt&&mt[2]||"accueil").toLowerCase();
+  history.replaceState(null,"","#accueil");viewHome();
+  var ko=function(){modal('<h3>Lien incomplet</h3><p>Ce lien n’a pas pu être lu. Renvoie-le depuis l’autre appareil, avec « Plus » puis « Changer d’appareil ».</p><div class="mrow"><button class="btn" id="mx" type="button">Fermer</button></div>');$("#mx").onclick=closeModal};
+  if(!mt)return ko();
+  TRANSFERT.lire(mt[1]).then(function(r){var n=Object.keys(r.read).length,p=r.pks.length,fin=function(){try{TRANSFERT.merge(r)}catch(e){return ko()}CUR=null;history.replaceState(null,"","#"+go);location.reload()};
+    if(TRANSFERT.vide())return fin();
+    modal("<h3>Retrouver tes données ?</h3><p>Ce lien contient "+n+(n>1?" dapim étudiés":" daf étudié")+" et "+p+" passage"+(p>1?"s":"")+". Ils seront ajoutés à ce que tu as déjà ici.</p><div class='mrow'><button class='btn' id='mk' type='button'>Ajouter</button><button class='btn alt' id='mx' type='button'>Non merci</button></div>");
+    $("#mk").onclick=fin;$("#mx").onclick=closeModal}).catch(ko)}
 function viewMore(){
   navOn("plus");setTc("");document.title="Plus · Shas en Clair";prog.style.width="0";
   setMain('<div class="page"><h1>Plus</h1><ul class="more">'+(C.donateUrl?MORE.concat([["don","Soutenir le projet",""]]):MORE).map(function(x){return '<li><a href="#'+x[0]+'"><span><b>'+x[1]+"</b>"+(x[2]?"<small>"+x[2]+"</small>":"")+'</span><span aria-hidden="true">›</span></a></li>'}).join("")+"</ul></div>")}
@@ -701,7 +715,7 @@ function viewPassages(){
   $("#pkfile").onchange=function(){var fl=this.files&&this.files[0];if(!fl)return;var rd=new FileReader();rd.onload=function(){try{var o=JSON.parse(rd.result),add=0;
       (o.cats||[]).forEach(function(c){c=String(c).slice(0,40);if(c&&pcats.indexOf(c)<0)pcats.push(c)});
       (o.passages||[]).forEach(function(p){if(!p||!bySlug[p.slug]||!Array.isArray(p.paras)||pks.some(function(x){return x.id===p.id}))return;
-        pks.push({id:String(p.id||rid()),slug:p.slug,n:+p.n,sec:p.sec==null?null:+p.sec,sel:p.sel?1:0,title:String(p.title||""),paras:p.paras.map(String),cats:(p.cats||[]).map(String),note:String(p.note||""),ts:+p.ts||Date.now()});add++});
+        pks.push({id:/^[a-z0-9]{1,40}$/i.test(p.id)?String(p.id):rid(),slug:p.slug,n:+p.n,sec:p.sec==null?null:+p.sec,sel:p.sel?1:0,title:String(p.title||""),paras:p.paras.map(String),cats:(p.cats||[]).map(String),note:String(p.note||""),ts:+p.ts||Date.now()});add++});
       pks.sort(function(a,b){return (b.ts||0)-(a.ts||0)});pkSave();reopen();pkToast(add+" passage(s) importé(s)")}catch(e){pkToast("Fichier illisible")}};rd.readAsText(fl)};
 }
 
@@ -792,6 +806,8 @@ function route(){
   if(hsh==="telecharger")return viewDownload();
   if(hsh==="don")return C.donateUrl?viewDonate():viewHome();
   if(hsh==="plus")return viewMore();
+  if(hsh==="transfert")return viewTransfert();
+  if(/^recevoir=/.test(hsh))return recevoir();
   if(hsh==="avis")return viewAvis();
   if(hsh==="apropos")return viewAbout();
   if(hsh==="etudie")return viewEtudie();

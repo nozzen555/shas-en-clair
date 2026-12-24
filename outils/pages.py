@@ -11,7 +11,7 @@ Les images d'aperçu (icons/og/) se refont avec outils/images.js, seulement si u
 import html, json, os, random, re, shutil, sys
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = "https://nozzen555.github.io/shas-en-clair/"
+SITE = re.search(r'site:"([^"]+)"', open(R + "/config.js", encoding="utf8").read()).group(1)   # changer avec outils/domaine.py
 V = re.search(r"style\.css\?v=(\d+)", open(R + "/index.html", encoding="utf8").read()).group(1)
 SKIP = re.compile(r"^(avant de commencer|la michna|michna|pour situer)$", re.I)
 
@@ -143,5 +143,7 @@ def main():
     ecrire("data/index.js", "window.IDX=" + compact(idx) + ";\n")
     ecrire("data/meta.js", "window.META=" + json.dumps(META, ensure_ascii=False) + ";\n")
     ecrire("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{SITE}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
+    h = lire("index.html"); vieux = re.search(r'rel="canonical" href="([^"]+)"', h).group(1)
+    ecrire("index.html", h.replace(vieux, SITE))
     print(n, "pages de daf,", len(urls), "adresses")
 main()

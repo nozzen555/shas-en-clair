@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Shas en Clair change d’adresse</title>
+<style>body{font:18px/1.55 system-ui,sans-serif;max-width:34rem;margin:18vh auto;padding:0 20px;color:#16213a;background:#f4f6fa}a,button{display:inline-block;font:700 1rem system-ui,sans-serif;padding:12px 20px;border:0;border-radius:10px;background:#27508a;color:#fff;text-decoration:none;cursor:pointer}</style></head>
+<body><h1>Shas en Clair a une nouvelle adresse</h1><p id="t" role="status">Un instant, on emporte tes dapim étudiés et tes marque-pages…</p><p id="b" hidden></p>
+<script src="transfert.js?v=1"></script>
+<script>
+/* Affichée par sw.js quand l'ancienne adresse redirige : seul moyen de relire ce que le navigateur a gardé ici. */
+(function(){var suite=location.hash.replace(/^#/,""),t=document.getElementById("t"),b=document.getElementById("b");
+function rate(){t.textContent="La nouvelle adresse n’a pas pu être lue. Vérifie ta connexion : tes données sont toujours sur cet appareil.";b.hidden=false;b.innerHTML='<button type="button">Réessayer</button>';b.firstChild.onclick=function(){location.reload()}}
+fetch("https://raw.githubusercontent.com/nozzen555/shas-en-clair/main/adresse.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(a){
+  var u=new URL(a.site);if(u.protocol!=="https:"||u.origin===location.origin)throw 0;
+  var deja=false;try{deja=localStorage.getItem("demenage")===u.href}catch(e){}
+  if(deja||TRANSFERT.vide()){location.replace(u.href+(suite?"#"+suite:""));return}
+  return TRANSFERT.pack().then(function(d){try{localStorage.setItem("demenage",u.href)}catch(e){}location.replace(u.href+"#recevoir="+d+(/^[a-z0-9-]+$/i.test(suite)?"&suite="+suite:""))})
+}).catch(rate)})();
+</script></body></html>

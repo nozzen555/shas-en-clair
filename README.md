@@ -8,3 +8,4 @@ Le Talmud de Babylone daf par daf, résumé en français. Application web instal
 - `daf/`, `sitemap.xml`, `data/index.js`, `data/quiz/` : fabriqués par `python3 outils/pages.py`. **À relancer après tout changement dans `data/` ou `outils/questions/`** (pages Google, aperçus WhatsApp, recherche, questions).
 - `outils/questions/<traité>.txt` : questions de fin de daf (`#` daf, `Q` question, `+` bonne réponse, `-` mauvaise, `=` explication).
 - À chaque version : augmenter les `?v=` de `index.html` et les mêmes numéros dans `sw.js`.
+- `transfert.js`, `demenage.html`, `adresse.json` : garder les données des lecteurs quand le site change d’adresse. Changer d’adresse : `python3 outils/domaine.py nom.com` (lire l’en-tête du fichier).
