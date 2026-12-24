@@ -1622,3 +1622,31 @@ Q Celui du bas ne veut pas reconstruire. Que peut faire celui de l’étage ?
 + Reconstruire et y habiter jusqu’à être remboursé
 - Rien
 - Vendre la ville
+
+# 118
+Q Combien de temps donne-t-on pour abattre un mur branlant ?
++ Trente jours
+- Un an
+- Une heure
+Q « Prends les pierres tombées comme salaire. » L’ouvrier doit-il accepter ?
++ Non
+- Oui
+- Oui, la moitié
+Q Où ne laisse-t-on pas ses matériaux ?
++ Dans la rue
+- Chez soi
+- Dans son champ
+
+# 119
+Q Des légumes poussent entre deux jardins en étages. Que dit Rabbi Chimon ?
++ Celui du haut prend ce qu’il atteint de la main
+- Tout est à celui du bas
+- On les arrache
+Q Qui la halakha suit-elle ?
++ Rabbi Chimon
+- Rabbi Meïr
+- Rabbi Yehouda
+Q Quel roi fit son éloge ?
++ Le roi Chapour
+- Pharaon
+- Hérode
