@@ -21,7 +21,7 @@ Q En combien de veilles Rabbi Eliezer partage-t-il la nuit ?
 = Rabbi Nathan compte aussi trois veilles ; Rabbi en compte quatre.
 Q Quelle est l’une des raisons de ne pas entrer dans une ruine ?
 + Elle risque de s’effondrer
-- Elle appartient au Temple
+- Elle appartient au Beit Hamikdach (le Temple)
 - On n’a pas le droit de prier en route
 = Les deux autres raisons sont le soupçon et les mazikin. En route, on peut prier, avec une tefila courte.
 Q Que fait le roi David à ’hatsot ?
@@ -56,7 +56,7 @@ Q Que veut dire « un prisonnier ne se libère pas seul » ?
 Q Quelles sont les trois choses qui s’obtiennent à travers des souffrances ?
 + La Torah, Erets Israël et le Olam Haba
 - La richesse, la santé et la paix
-- Le Chabbat, les fêtes et le Temple
+- Le Chabbat, les fêtes et le Beit Hamikdach
 # 6
 Q Combien de personnes faut-il pour que la Chekhina soit avec celui qui étudie ?
 + Une seule suffit
@@ -76,7 +76,7 @@ Q Comment doit-on aller à la synagogue ?
 Q Que demande D.ieu dans Sa propre prière ?
 + Que Sa miséricorde l’emporte sur Sa colère
 - Que les méchants disparaissent
-- Que le Temple ne soit pas reconstruit
+- Que le Beit Hamikdach ne soit pas reconstruit
 Q Que faut-il éviter avec quelqu’un en colère ?
 + Chercher à l’apaiser pendant sa colère
 - Lui parler une fois qu’il est calme
@@ -285,7 +285,7 @@ Q Que dit Rabbi Yehouda ben Betéra ?
 Q À quoi servait l’obligation de s’immerger avant l’étude ?
 + C’était une barrière qui protégeait de la faute
 - À se rafraîchir
-- À imiter les cohanim du Temple
+- À imiter les cohanim du Beit Hamikdach
 Q Selon Rava, que fait celui qui a prié sans vérifier un endroit douteux ?
 + Il prie à nouveau
 - Il ne fait rien
@@ -341,7 +341,7 @@ Q Quel ancêtre a institué Min’ha ?
 - Yaakov
 = Avraham a institué Cha’harit, et Yaakov Arvit.
 Q D’après quoi les Sages ont-ils fixé les heures des prières ?
-+ Les sacrifices du Temple
++ Les sacrifices du Beit Hamikdach
 - Les repas
 - La position de la lune
 # 27
@@ -415,7 +415,7 @@ Q On a soupçonné quelqu’un à tort. Que doit-on faire ?
 # 32
 Q Quelles portes ne sont jamais fermées ?
 + Celles des larmes
-- Celles du Temple
+- Celles du Beit Hamikdach
 - Celles de Jérusalem
 Q Par quoi commence-t-on sa prière ?
 + Par la louange d’Hachem
@@ -461,7 +461,7 @@ Q Pourquoi faut-il bénir avant de manger ?
 Q Pourquoi le vin a-t-il sa propre berakha ?
 + Il nourrit, rassasie et réjouit
 - Il est cher
-- Il servait seulement au Temple
+- Il servait seulement au Beit Hamikdach
 Q Que dit Rabbi Yichmaël sur le travail et l’étude ?
 + Il faut unir les deux
 - Il faut seulement étudier
@@ -638,7 +638,7 @@ Q Qui a institué la première berakha du Birkat Hamazone ?
 = Yehochoua a institué la deuxième, David et Chlomo la troisième.
 Q Pourquoi les Sages de Yavné ont-ils ajouté la quatrième berakha ?
 + Pour les morts de Betar
-- Pour la reconstruction du Temple
+- Pour la reconstruction du Beit Hamikdach
 - Pour le Chabbat
 Q Quel enfant peut compter pour le zimoun ?
 + Celui qui sait à Qui l’on bénit
@@ -830,13 +830,13 @@ Q Que s’est-il passé quand David a compté Israël directement ?
 + Il y a eu une épidémie
 - Il a gagné une guerre
 - Il a perdu son trône
-Q Que ne fait-on pas du mont du Temple ?
+Q Que ne fait-on pas du Har Habayit (le mont du Temple) ?
 + Un raccourci
 - Un lieu de prière
 - Un lieu de respect
 = On n’y entre pas non plus avec un bâton et des chaussures.
 # 63
-Q Que répondait-on au Temple à la place d’Amen ?
+Q Que répondait-on au Beit Hamikdach à la place d’Amen ?
 + Une formule de louange propre
 - Rien
 - Le Chema
