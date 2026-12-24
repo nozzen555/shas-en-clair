@@ -3,7 +3,7 @@ Q À partir de quand peut-on lire le Chema du soir ?
 + À la sortie des étoiles
 - Au milieu de l’après-midi
 - À ’hatsot
-= C’est aussi l’heure où un cohen redevenu pur peut manger la terouma.
+= C’est aussi l’heure où un cohen redevenu tahor (pur) peut manger la terouma.
 Q Pourquoi les ’Hakhamim disent-ils de lire le Chema avant ’hatsot ?
 + Pour qu’on ne repousse pas la mitsva jusqu’à la manquer
 - Parce que la nuit finit à ’hatsot
@@ -278,7 +278,7 @@ Q Interrompt-on sa Amida pour répondre à la Kedoucha ?
 - Seulement le Chabbat
 # 22
 Q Que dit Rabbi Yehouda ben Betéra ?
-+ Les paroles de Torah ne deviennent pas impures
++ Les paroles de Torah ne deviennent pas tamé (impures)
 - Il faut toujours s’immerger avant d’étudier
 - On n’étudie que le matin
 = L’usage s’est fixé selon lui.
@@ -297,7 +297,7 @@ Q Quand peut-on prier malgré un besoin pressant ?
 - Jamais, même s’il est très léger
 Q Pourquoi ne prie-t-on pas en tenant un plat ou de l’argent ?
 + On a peur de les faire tomber, et l’on n’a plus l’esprit libre
-- Ils sont impurs
+- Ils sont tamé (impurs)
 - Il faut avoir les mains jointes
 Q Sa prière a été interrompue assez longtemps pour la dire en entier. Que fait-on ?
 + On reprend du début
@@ -505,7 +505,7 @@ Q Que dit-on sur les légumes cuits, selon Rabbi ’Hiya bar Abba ?
 - Hamotsi
 Q Pourquoi ne fait-on pas la mitsva avec une matsa cuite dans l’eau ?
 + La cuisson lui enlève son goût
-- L’eau la rend impure
+- L’eau la rend tamé (impure)
 - Elle devient trop petite
 # 39
 Q Quelle taille d’olive sert à mesurer le kazayit ?
