@@ -81,3 +81,591 @@ Q Quels mots servent de preuve à Rava ?
 + « Sa touma »
 - « Son champ »
 - « Son nom »
+
+# 8
+Q Combien de fois par an l’expiation de Kippour se fait-elle ?
++ Une fois
+- Deux fois
+- Chaque mois
+Q Kippour remplace-t-il un sacrifice qu’un homme doit déjà ?
++ Non
+- Oui
+- La moitié
+Q Pour quelle faute est le bouc intérieur ?
++ La touma du Beit Hamikdach
+- L’idolâtrie
+- Le vol
+
+# 9
+Q Qui connaît la faute réparée par le bouc de Roch ’Hodech ?
++ Dieu seul
+- Le voisin
+- Le tribunal
+Q Que dit Rech Lakich de ce bouc ?
++ Il vient aussi pour la lune diminuée
+- Il est interdit
+- Il est offert au roi
+Q Comment relie-t-on les boucs des fêtes à celui-là ?
++ Par le mot « et »
+- Par la couleur
+- Par le prix
+
+# 10
+Q Que dit Rabbi Meïr des boucs de Moussaf ?
++ Ils réparent tous les mêmes fautes
+- Ils ne réparent rien
+- Un seul compte
+Q Quel bouc met-on à part ?
++ Le bouc intérieur de Kippour
+- Celui de Pessa’h
+- Celui de Souccot
+Q Que permet Rabbi Yo’hanan pour les agneaux en trop ?
++ De les racheter
+- De les donner aux enfants
+- De les perdre
+
+# 11
+Q Pourquoi l’encens reste-t-il bon la nuit ?
++ Il ne se gâte pas
+- Il est froid
+- Il est petit
+Q Que fait le tribunal pour les offrandes publiques, selon Rabba ?
++ Il pose une condition sans la dire
+- Il les compte deux fois
+- Rien
+Q Qui n’accepte pas cette condition ?
++ Rabbi Chimon
+- Les Rabbanan
+- Rabba
+
+# 12
+Q Que deviennent les agneaux restants, selon Rabbi Chimon ?
++ Des holocaustes, « dessert de l’autel »
+- Un repas de fête
+- Des animaux libres
+Q Quel bouc expie les autres fautes ?
++ Le bouc émissaire
+- Le bouc intérieur
+- Celui des princes
+Q Quand l’offrande publique reçoit-elle son rôle précis ?
++ À l’abattage
+- À l’achat
+- Le lendemain
+
+# 13
+Q Kippour expie-t-il sans repentir, selon Rabbi Yehouda ?
++ Non
+- Oui
+- La moitié
+Q Pour qui Rabbi exige-t-il le repentir ?
++ Pour celui qui nie Dieu
+- Pour les enfants
+- Pour personne
+Q Qui obtient l’expiation par le taureau du Grand Prêtre ?
++ Les Cohanim
+- Les rois
+- Les voyageurs
+
+# 14
+Q Pour qui le Kohen Gadol se confesse-t-il d’abord ?
++ Pour lui-même
+- Pour le roi
+- Pour les nations
+Q Pourquoi ?
++ Un innocent doit expier les coupables
+- C’est plus court
+- Il est pressé
+Q On devient tamé dans le parvis. Que fait-on ?
++ On sort par le chemin le plus court
+- On attend
+- On s’assoit
+
+# 15
+Q Comment les ustensiles faits après Moché deviennent-ils saints ?
++ Par leur premier service
+- Par un chant
+- Par un prix
+Q Construit-on le Beit Hamikdach la nuit ?
++ Non
+- Oui
+- Seulement en été
+Q Peut-on réciter des versets pour se protéger ?
++ Oui
+- Non
+- Seulement en crachant
+
+# 16
+Q Que demande-t-on pour agrandir Jérusalem ?
++ Une cérémonie
+- Un impôt seulement
+- Rien
+Q De quoi discute-t-on ?
++ Si la sainteté de Jérusalem dure toujours
+- Du prix des pierres
+- Du nom de la ville
+Q Combien de temps s’attarder rend-il coupable ?
++ Le temps de se prosterner
+- Un jour
+- Une heure
+
+# 17
+Q On sort par le chemin court, mais lentement. Est-on coupable ?
++ Non
+- Oui
+- La moitié
+Q Et par le chemin long, en courant ?
++ Oui
+- Non
+- Seulement la nuit
+Q Qu’est-ce qu’accélérer un service ?
++ Un service aussi
+- Un oubli
+- Un interdit
+
+# 18
+Q Quand les époux se séparent-ils ?
++ Près de la date attendue des règles
+- Chaque mardi
+- Jamais
+Q Que comprend-on aussi de « tu ne t’approcheras pas » ?
++ Tu ne te retireras pas tout de suite
+- Tu partiras en voyage
+- Tu te tairas
+Q Que faut-il avoir su, selon Rabbi Akiva ?
++ Qu’on était tamé
+- L’heure exacte
+- Rien
+
+# 19
+Q Combien de serments compte la Michna ?
++ Quatre
+- Deux
+- Dix
+Q « Je jure de ne pas manger. » Quelle quantité suffit, selon Rabbi Akiva ?
++ Une toute petite
+- Un repas
+- Un pain entier
+Q On a pris deux chemins, dont l’un est tamé. Qu’est-on ?
++ Tamé
+- Tahor
+- On ne sait pas
+
+# 20
+Q Pourquoi les femmes font-elles le kiddouch ?
++ Qui doit garder doit se souvenir
+- Elles sont plus nombreuses
+- C’est une coutume
+Q Sur quoi porte le faux serment, dans ce daf ?
++ Le futur
+- Les rêves
+- Le prix
+Q Comment furent dits les deux interdits du serment ?
++ D’une seule parole
+- En deux jours
+- Par écrit
+
+# 21
+Q Qu’est-ce qu’un serment vain ?
++ Nier une évidence
+- Jurer doucement
+- Jurer deux fois
+Q On jure de manger et on oublie. Que doit-on ?
++ Un sacrifice
+- Des coups
+- Rien
+Q Qui toute la Michna suit-elle ?
++ Rabbi Akiva
+- Hillel
+- Abaye
+
+# 22
+Q « Je jure de ne pas manger. » Peut-on boire ?
++ Non
+- Oui
+- Seulement du vin
+Q On cite chaque aliment à part. Que gagne-t-on en sacrifices ?
++ Un de plus par aliment
+- Rien
+- La moitié
+Q « Je ne goûterai pas. » Quelle quantité est interdite ?
++ La plus petite
+- Un œuf
+- Un kilo
+
+# 23
+Q Celui qui jure de ne pas boire peut-il manger ?
++ Oui
+- Non
+- Seulement du pain
+Q Pour le dépôt, comment compte-t-on plusieurs petits objets ?
++ Ensemble, s’ils valent une perouta
+- On ne les compte pas
+- Un par jour
+Q Un serment couvre du permis et de l’interdit. Que dit Rav ?
++ Il s’étend aussi à l’interdit
+- Il est nul
+- Il est coupé en deux
+
+# 24
+Q Un interdit s’ajoute-t-il à un autre, en général ?
++ Non
+- Oui
+- Toujours deux fois
+Q Manger de la terre, est-ce manger ?
++ Non
+- Oui
+- Seulement en été
+Q Une bouchée peut coûter :
++ Plusieurs sacrifices
+- Rien du tout, jamais
+- Un seul sou
+
+# 25
+Q Je jure de donner à un pauvre. Pourquoi ce serment ne prend-il pas ?
++ J’y suis déjà obligé
+- Il est trop riche
+- Il est absent
+Q Et de faire un cadeau à un riche ?
++ Il prend
+- Il ne prend pas
+- Il est interdit
+Q Que peut-on faire par un vœu mais pas par un serment ?
++ S’interdire l’objet d’une mitsva
+- Parler
+- Manger
+
+# 26
+Q On jure, sûr de dire vrai, et on se trompe. Que dit-on ?
++ On est exempt
+- On est coupable
+- On paie
+Q Comment fait-on un serment, selon Chemouel ?
++ Avec les lèvres
+- Dans le cœur
+- Par un signe
+Q La bouche dit une chose, le cœur une autre. Que vaut le serment ?
++ Rien
+- Tout
+- Le double
+
+# 27
+Q Je jure de ne pas faire une mitsva. Que vaut ce serment pour le sacrifice ?
++ Rien
+- Tout
+- La moitié
+Q Je jure de faire du mal à un autre. Suis-je engagé ?
++ Non
+- Oui
+- Un mois
+Q « Je ne mangerai pas ce pain-là en entier. » Qu’est-ce qui est interdit ?
++ Le pain entier
+- Une miette
+- L’odeur
+
+# 28
+Q « Dix », puis « neuf » : combien de serments ?
++ Deux
+- Un
+- Aucun
+Q « Neuf », puis « dix » ?
++ Un seul
+- Deux
+- Neuf
+Q On a mangé tout le pain. Peut-on encore délier, selon Amémar ?
++ Oui, tant qu’on n’a pas été puni
+- Non
+- Oui, toujours sans limite
+
+# 29
+Q Selon quelle intention jure-t-on au tribunal ?
++ Celle du tribunal
+- La sienne
+- Celle du voisin
+Q On répond amen au serment d’un autre. Qu’a-t-on fait ?
++ On a juré
+- Rien
+- On a prié
+Q Jurer qu’une pierre est de l’or, qu’est-ce ?
++ Un serment vain
+- Un vœu
+- Une erreur permise
+
+# 30
+Q Comment traite-t-on les deux plaideurs ?
++ De la même façon
+- Le riche d’abord
+- Le plus âgé mieux
+Q Qui le serment du témoignage concerne-t-il ?
++ Ceux qui peuvent témoigner
+- Tous
+- Les juges
+Q De quoi le juge s’éloigne-t-il ?
++ De ce qui mène à un jugement faux
+- De la ville
+- Des livres
+
+# 31
+Q Peut-on écouter une partie en l’absence de l’autre ?
++ Non
+- Oui
+- Oui, vite
+Q Et si l’un est mieux habillé ?
++ On les met à égalité
+- On l’écoute d’abord
+- On le croit
+Q Deux témoins nient l’un après l’autre. Qui est passible ?
++ Le premier
+- Le second
+- Personne
+
+# 32
+Q Qui doit demander aux témoins de parler ?
++ Le demandeur
+- Un passant
+- Le roi
+Q Celui qui doit jurer et ne le peut pas :
++ Paie
+- Est libre
+- Part
+Q Deux paroles presque collées comptent comme :
++ Dites ensemble
+- Dites en deux jours
+- Jamais dites
+
+# 33
+Q Une négation qui détaille trois objets fait :
++ Trois serments
+- Un serment
+- Aucun
+Q De quoi parle ce serment des témoins ?
++ D’argent
+- De mariage seulement
+- De voyages
+Q Deux beaux-frères témoignent-ils ensemble ?
++ Non
+- Oui
+- Oui, à la fête
+
+# 34
+Q Des témoins jurent à tort ne rien savoir. Quand doivent-ils un sacrifice ?
++ Quand il s’agit d’argent
+- Toujours
+- Jamais
+Q « Cela n’a jamais eu lieu », mais des témoins disent le contraire. Qu’est-il ?
++ Un menteur
+- Un oublieux
+- Un juge
+Q On oublie un détail sans importance. Que dit Rava ?
++ C’est possible
+- C’est un mensonge
+- C’est puni
+
+# 35
+Q Jurer « par le ciel et la terre », est-ce un serment ?
++ Non
+- Oui
+- Seulement la nuit
+Q Et par un attribut de Dieu ?
++ Oui
+- Non
+- Seulement par écrit
+Q Que ne fait-on pas avec les noms de Dieu ?
++ Les effacer
+- Les lire
+- Les respecter
+
+# 36
+Q « Oui, oui ! » Que peut valoir cette réponse ?
++ Un serment
+- Rien
+- Une vente
+Q Peut-on maudire quelqu’un par le nom de Dieu ?
++ Non
+- Oui
+- Oui, soi-même
+Q On a nié un dépôt, puis avoué. Qu’ajoute-t-on ?
++ Un cinquième
+- Le double
+- Rien
+
+# 37
+Q Sur quoi ne jure-t-on pas, selon les Sages ?
++ Les terrains
+- Les vêtements
+- L’argent
+Q Un champ volé est inondé. Que dit le voleur, selon les Sages ?
++ « Voici ce qui est à toi »
+- « Prends mon champ »
+- « Je n’ai rien vu »
+Q Et selon Rabbi Eliezer ?
++ Il donne un autre champ
+- Il ne fait rien
+- Il paie une perouta
+
+# 38
+Q On avoue la moitié d’une dette. Que fait-on pour le reste ?
++ On jure
+- On oublie
+- On paie le double
+Q Que tient-on en jurant au tribunal ?
++ Un rouleau de la Torah
+- Une épée
+- Un pain
+Q Dans quelle langue jure-t-on ?
++ La sienne
+- Le grec seulement
+- L’araméen seulement
+
+# 39
+Q Qui est touché par un faux serment ?
++ La famille et le monde
+- Personne
+- Le juge seul
+Q Qui le serment de Moché lie-t-il ?
++ Toutes les générations
+- Les anciens seulement
+- Les rois
+Q On fait jurer quelqu’un à tort. Que se passe-t-il ?
++ On partage la faute
+- Rien
+- On est récompensé
+
+# 40
+Q Que fait un seul témoin pour une dette ?
++ Il oblige à jurer
+- Il fait payer
+- Rien
+Q On nie toute la dette. Quel serment impose Rav Na’hman ?
++ Le hessèt
+- Le serment de la Torah
+- Aucun
+Q Il avoue vite avant qu’on demande. Que dit-on ?
++ Il jure quand même
+- Il est libre
+- Il gagne
+
+# 41
+Q On refuse le serment d’hessèt. Que fait-on ?
++ Un nidouï de trente jours
+- Un cadeau
+- Rien
+Q On a prêté devant témoins. Doit-on rendre devant témoins ?
++ Non, sauf si le prêteur l’exige
+- Oui, toujours
+- Jamais
+Q « Je n’ai pas emprunté », et des témoins l’ont vu. C’est comme dire :
++ « Je n’ai pas remboursé »
+- « J’ai payé »
+- « Je ne sais pas »
+
+# 42
+Q Combien de témoins valent autant que cent ?
++ Deux
+- Un
+- Dix
+Q On réclame l’argent d’orphelins. Que fait-on ?
++ On jure ne pas avoir été payé
+- On prend sans rien dire
+- On partage
+Q Pourquoi avoue-t-on une partie, selon Rabba ?
++ On n’ose pas tout nier
+- On compte mal
+- On plaisante
+
+# 43
+Q Que faut-il dans la réclamation, selon Rava ?
++ Une mesure ou un nombre
+- Un témoin royal
+- Une date de fête
+Q Le gage est perdu. Qui jure d’abord ?
++ Le créancier
+- L’emprunteur
+- Le juge
+Q De quoi le gardien n’est-il pas tenu ?
++ D’une terre
+- D’un habit
+- D’un vase
+
+# 44
+Q La chemita annule-t-elle une dette garantie par un gage ?
++ Non
+- Oui
+- La moitié
+Q Comment est le gardien d’un objet perdu, selon Rav Yossef ?
++ Comme un gardien payé
+- Comme un voleur
+- Comme un invité
+Q Le salarié n’a pas été payé. Que fait-il ?
++ Il jure et prend
+- Il attend un an
+- Il part
+
+# 45
+Q Pourquoi croit-on l’ouvrier ?
++ Le patron est distrait par ses affaires
+- Il est plus fort
+- Il est écrit
+Q Que fait-on si l’adversaire a déjà juré faussement ?
++ L’autre jure et prend
+- Personne ne parle
+- On recommence
+Q Qui jure même sans réclamation précise ?
++ Les associés
+- Les passants
+- Les enfants
+
+# 46
+Q On ne sait plus quel salaire était convenu. Qui jure ?
++ Le patron
+- L’ouvrier
+- Le voisin
+Q Des témoins ont vu un homme sortir avec des objets cachés. Que fait le propriétaire ?
++ Il jure et reçoit
+- Il s’excuse
+- Il paie
+Q Pourquoi ne croit-on pas celui qui cachait un objet ?
++ On ne cache pas ce qu’on a acheté
+- Il est trop riche
+- Il parle bas
+
+# 47
+Q Les deux parties sont suspectes. Que dit Rabbi Yossé ?
++ Elles partagent
+- Elles jurent dix fois
+- Elles perdent tout
+Q Deux groupes de témoins se contredisent. Que dit Rav Houna ?
++ Chacun reste apte
+- Tous sont punis
+- On garde le plus grand
+Q Qui est inapte à jurer ?
++ Le joueur de dés
+- Le boulanger
+- Le voyageur
+
+# 48
+Q Hérite-t-on d’un serment, selon Rav ?
++ Non
+- Oui
+- L’aîné seulement
+Q Pourquoi un associé jure-t-il même sur un doute ?
++ Il se permet facilement de prendre un peu
+- Il est riche
+- Il est absent
+Q On doit déjà jurer. Que peut-on ajouter ?
++ Une autre question
+- Un an
+- Une danse
+
+# 49
+Q Qui paie tout, même l’accident ?
++ L’emprunteur
+- Le gardien gratuit
+- Le locataire
+Q Que paie le gardien payé ?
++ Le vol et la perte
+- Rien
+- Seulement l’accident
+Q Que fait le gardien gratuit ?
++ Il jure et il est exempt
+- Il paie tout
+- Il fuit
