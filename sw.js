@@ -1,12 +1,22 @@
-/* Shas en Clair : hors ligne + notification quotidienne */
-var CACHE="shasclair-v9";
-self.addEventListener("install",function(e){self.skipWaiting();e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(["./","index.html","style.css?v=8","app.js?v=9","config.js","suguia.js?v=1","debutant.js?v=1","data/meta.js","data/corrections.js","manifest.webmanifest","icons/icon-192.png"]).catch(function(){})}))});
-self.addEventListener("activate",function(e){e.waitUntil(self.clients.claim())});
-self.addEventListener("fetch",function(e){var r=e.request;if(r.method!=="GET"||new URL(r.url).origin!==location.origin)return;
-  e.respondWith(caches.open(CACHE).then(function(c){return c.match(r).then(function(h){return h||caches.match(r)}).then(function(hit){
-    var net=fetch(r).then(function(res){if(res&&res.ok)c.put(r,res.clone());return res}).catch(function(){return hit});
-    return hit||net})}))});
-self.addEventListener("push",function(e){var d={};try{d=e.data?e.data.json():{}}catch(x){d={body:e.data&&e.data.text()}}
-  e.waitUntil(self.registration.showNotification(d.title||"Shas en Clair",{body:d.body||"Tes dapim du jour t’attendent.",icon:"icons/icon-192.png",badge:"icons/icon-192.png",tag:"daily",data:{url:d.url||"./"}}))});
-self.addEventListener("notificationclick",function(e){e.notification.close();var u=(e.notification.data&&e.notification.data.url)||"./";
-  e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(function(l){for(var i=0;i<l.length;i++){if("focus" in l[i])return l[i].focus()}return self.clients.openWindow(u)}))});
+/* Shas en Clair : lecture hors ligne.
+   APP = coquille de l'appli (change à chaque version) ; DATA = textes, gardés d'une version à l'autre. */
+var APP="shasclair-app-10",DATA="shasclair-data";
+var SHELL=["./","index.html","style.css?v=10","app.js?v=10","config.js","suguia.js?v=2","debutant.js?v=2","data/meta.js","data/corrections.js","data/index.js","manifest.webmanifest","icons/icon-192.png"];
+self.addEventListener("install",function(e){self.skipWaiting();
+  e.waitUntil(caches.open(APP).then(function(c){return Promise.all(SHELL.map(function(u){return c.add(new Request(u,{cache:"no-cache"})).catch(function(){})}))}))});
+/* les textes déjà téléchargés par une ancienne version sont repris, puis les anciens caches sont vidés */
+self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return /^shasclair-/.test(k)&&k!==APP&&k!==DATA}).map(function(k){
+    return caches.open(k).then(function(o){return caches.open(DATA).then(function(d){return o.keys().then(function(rs){return Promise.all(rs.filter(function(r){return /\/(data|src)\//.test(r.url)}).map(function(r){
+      return d.match(r).then(function(h){return h||o.match(r).then(function(x){return x&&d.put(r,x)})})}))})})}).catch(function(){}).then(function(){return caches.delete(k)})}))}).then(function(){return self.clients.claim()}))});
+self.addEventListener("fetch",function(e){var r=e.request,u=new URL(r.url);if(r.method!=="GET"||u.origin!==location.origin)return;
+  var p=u.pathname.slice(new URL(self.registration.scope).pathname.length);
+  if(/^(daf\/|icons\/og\/)/.test(p))return;                       /* pages publiques : le réseau seul */
+  var shell=p===""||p==="index.html";
+  if(shell){                                                       /* la page : réseau d'abord (3 s), pour avoir la dernière version */
+    e.respondWith(caches.open(APP).then(function(c){return new Promise(function(ok){var fini=false,put=function(x){if(!fini&&x){fini=true;ok(x)}};
+      var t=setTimeout(function(){c.match("index.html").then(put)},3000);
+      fetch(r).then(function(x){clearTimeout(t);if(x.ok)c.put("index.html",x.clone());put(x)},function(){clearTimeout(t);c.match("index.html").then(function(h){put(h||Response.error())})})})}));return}
+  var name=/^(data|src)\//.test(p)&&!/^data\/(meta|index|corrections)\.js/.test(p)?DATA:APP;
+  e.respondWith(caches.open(name).then(function(c){return c.match(r).then(function(hit){                 /* le reste : tout de suite depuis l'appareil, mis à jour derrière */
+    var net=fetch(r).then(function(x){if(x&&x.ok)c.put(r,x.clone());return x});
+    if(hit){e.waitUntil(net.catch(function(){}));return hit}return net})}))});

@@ -3,18 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Shas en Clair</title>
-<meta name="description" content="Le Talmud de Babylone daf par daf, résumé en 5 à 10 minutes de lecture, pour débutants.">
+<title>Shas en Clair : le Talmud en français, daf par daf</title>
+<meta name="description" content="La Guemara expliquée en français simple, daf par daf, en 5 à 10 minutes. Tout le Talmud de Babylone, gratuit, pour débutants. Daf du jour, glossaire, révisions.">
+<link rel="canonical" href="https://nozzen555.github.io/shas-en-clair/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Shas en Clair">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Shas en Clair : le Talmud en français, daf par daf">
+<meta property="og:description" content="La Guemara expliquée en français simple, en 5 à 10 minutes par daf. Gratuit.">
+<meta property="og:url" content="https://nozzen555.github.io/shas-en-clair/">
+<meta property="og:image" content="https://nozzen555.github.io/shas-en-clair/icons/og/accueil.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1b2b4b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Shas en Clair">
+<script>try{var t=JSON.parse(localStorage.getItem("theme"));if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" sizes="512x512" href="icons/icon-512.png">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
@@ -22,16 +34,14 @@
 <header class="top">
   <a class="brand" href="#accueil" aria-label="Shas en Clair, accueil"><span class="mark" aria-hidden="true">ש</span><span>Shas en Clair</span></a>
   <nav class="nav" aria-label="Navigation principale">
-    <a href="#etudie" data-r="etudie">Déjà étudié</a>
     <a href="#accueil" data-r="accueil">Traités</a>
     <a href="#jour" data-r="jour">Daf du jour</a>
-    <a href="#debute" data-r="debute">Je débute</a>
+    <a href="#recherche" data-r="recherche">Chercher</a>
+    <a href="#etudie" data-r="etudie">Déjà étudié</a>
     <a href="#hazara" data-r="hazara">Hazara</a>
     <a href="#passages" data-r="passages">Mes passages</a>
-    <a href="#recherche" data-r="recherche">Chercher</a>
-    <a href="#telecharger" data-r="telecharger">Télécharger</a>
-    <a href="#partager" data-r="partager">Partager</a>
-    <a href="#avis" data-r="avis">Votre avis</a>
+    <a href="#debute" data-r="debute">Je débute</a>
+    <a href="#plus" data-r="plus">Plus</a>
   </nav>
   <div class="tools">
     <button id="bAm" class="ic" type="button" aria-label="Réduire le texte">A−</button>
@@ -41,14 +51,21 @@
 </header>
 <main id="contenu" tabindex="-1"><p class="loading">Chargement…</p></main>
 <footer class="foot">
-  <div>Shas en Clair · Talmud de Babylone résumé daf par daf</div>
-  <div><a href="#apropos">À propos et fiabilité</a> · <a href="#telecharger">Télécharger</a> · <a href="#corrections">Corrections</a> · <a href="#avis">Donner votre avis</a></div>
+  <div>Shas en Clair · Le Talmud de Babylone en français, daf par daf</div>
+  <div><a href="daf/index.html">Tous les dapim</a> · <a href="#apropos">À propos et fiabilité</a> · <a href="#avis">Donner ton avis</a></div>
 </footer>
+<nav class="tabs" aria-label="Navigation">
+  <a href="#accueil" data-r="accueil"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Accueil</span></a>
+  <a href="#etudie" data-r="etudie"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg><span>Étudié</span></a>
+  <a href="#recherche" data-r="recherche"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Chercher</span></a>
+  <a href="#hazara" data-r="hazara"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg><span>Hazara</span></a>
+  <a href="#plus" data-r="plus"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Plus</span></a>
+</nav>
 <div id="modal" class="modal" hidden></div>
 <script src="config.js"></script>
 <script src="data/meta.js"></script>
-<script src="suguia.js?v=1"></script>
-<script src="debutant.js?v=1"></script>
-<script src="app.js?v=9"></script>
+<script src="suguia.js?v=2"></script>
+<script src="debutant.js?v=2"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

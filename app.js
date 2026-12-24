@@ -24,7 +24,7 @@ function nextDaf(){var bk=null,bt=-1;for(var k in rts)if(read[k]&&rts[k]>bt){bt=
   var last=store.get("last",null);if(last&&bySlug[last.slug])return last.slug+"-"+last.n;return null}
 function homeBtns(){var nx=pk(nextDaf()||""),r=recent()[0],hd=hzDue().length,bt="";
   if(nx&&(!r||r.k!==nx.k))bt+='<a class="btn" href="#'+nx.k+'">Daf suivant : '+esc(nx.m.name)+" "+nx.n+"</a>";
-  if(hd)bt+='<a class="btn alt" href="#hazara">Hazara : '+hd+" daf"+(hd>1?"im":"")+"</a>";
+  if(hd)bt+='<a class="btn alt" href="#hazara">Hazara : '+hd+" da"+(hd>1?"pim":"f")+"</a>";
   return bt?'<div class="hbtns">'+bt+"</div>":""}
 /* « Déjà étudié » : dapim ouverts (hist, clé → date) et dapim étudiés (read/rts) */
 var hist=store.get("hist",{});
@@ -45,11 +45,11 @@ function etudieBox(){var r=recent();if(!r.length)return "";
 function viewEtudie(){
   navOn("etudie");setTc("");document.title="Déjà étudié · Shas en Clair";prog.style.width="0";
   var r=recent(),tr=META.filter(countRead);
-  setMain('<div class="page etpage"><h1>Déjà étudié</h1>'+(r.length?etLast(r[0]):"<p>Aucun daf ouvert pour l’instant. Les dapim que vous lisez apparaîtront ici.</p>")+
+  setMain('<div class="page etpage"><h1>Déjà étudié</h1>'+(r.length?etLast(r[0]):"<p>Aucun daf ouvert pour l’instant. Les dapim que tu lis apparaîtront ici.</p>")+
   (mkList(1)?"<h2>Marque-pages</h2>"+mkList(50):"")+
   (r.length>1?'<h2>Ouverts récemment</h2><ul class="etlist">'+r.slice(1,31).map(function(x){return '<li><a href="#'+x.k+'"><b>'+esc(x.m.name)+" "+x.n+"</b><span>"+(read[x.k]?"étudié ✓ · ":"")+ago(x.t)+"</span></a></li>"}).join("")+"</ul>":"")+
   "<h2>Dapim étudiés</h2>"+(tr.length?tr.map(function(m){var l="";for(var n=m.first;n<=m.last;n++)if(isRead(m.slug,n))l+='<a class="dn done" href="#'+m.slug+"-"+n+'">'+n+"</a>";
-    return '<details class="ettr" style="--tc:'+tcol(m)+'"><summary><b>'+esc(m.name)+"</b> · "+countRead(m)+" sur "+m.count+'</summary><div class="daflist">'+l+"</div></details>"}).join(""):"<p>En bas de chaque daf, donnez une note avec les étoiles pour le retrouver ici.</p>")+"</div>");
+    return '<details class="ettr" style="--tc:'+tcol(m)+'"><summary><b>'+esc(m.name)+"</b> · "+countRead(m)+" sur "+m.count+'</summary><div class="daflist">'+l+"</div></details>"}).join(""):"<p>En bas de chaque daf, donne une note avec les étoiles pour le retrouver ici.</p>")+"</div>");
 }
 
 /* Position de lecture (pos, automatique) et marque-page posé par le lecteur (marks) : un repère = numéro du paragraphe + début de son texte */
@@ -126,8 +126,8 @@ function loadRaw(slug){return new Promise(function(res,rej){
 
 /* rendu */
 function h(html){var t=document.createElement("template");t.innerHTML=html.trim();return t.content}
-function setMain(html){posLeave();main.innerHTML=html;window.scrollTo(0,0);try{main.focus({preventScroll:true})}catch(e){}}
-function navOn(r){document.querySelectorAll(".nav a").forEach(function(a){a.classList.toggle("on",a.dataset.r===r)})}
+function setMain(html){posLeave();main.innerHTML=html;jump(0);try{main.focus({preventScroll:true})}catch(e){}}
+function navOn(r){var p=MORE.some(function(x){return x[0]===r})&&!document.querySelector('.tabs [data-r="'+r+'"]');document.querySelectorAll(".nav a,.tabs a").forEach(function(a){var on=a.dataset.r===r||(p&&a.dataset.r==="plus"&&!!a.closest(".tabs"));a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
 
 /* >>> débutants (debutant.js) */
 var DEB=window.DEB||null,HOMEDAY="";
@@ -148,15 +148,14 @@ function viewHome(){
   var tot=0,w=0,rd=0;META.forEach(function(m){tot+=m.count;w+=m.words;rd+=countRead(m)});
   var SED=[["Zeraïm","les semences"],["Moëd","les fêtes"],["Nashim","les femmes"],["Nezikin","les dommages"],["Kodachim","les choses saintes"],["Tohorot","les puretés"]];
   var card=function(m){var r=countRead(m),p=Math.round(100*r/m.count);
-    return '<a class="tcard" style="--tc:'+tcol(m)+'" href="#'+m.slug+'"><span class="he" lang="he">'+m.he+'</span><span class="nm">'+m.name+'</span><span class="ds">Daf '+m.first+" à "+m.last+" · "+m.count+' dafim · environ '+mins(m.words/m.count)+' min par daf</span><span class="ds">'+r+" lus sur "+m.count+'</span><span class="bar"><i style="width:'+p+'%"></i></span></a>'};
-  var secs=SED.map(function(sd,k){var ms=META.filter(function(m){return (m.seder||"Nashim")===sd[0]});if(!ms.length)return "";var nd=ms.reduce(function(a,m){return a+m.count},0);return '<details class="seder" id="sd'+k+'" style="--tc:'+SCOL[sd[0]]+'"><summary><h2><span class="sn">'+(k+1)+'</span>Seder '+sd[0]+' <small>'+sd[1]+' · '+ms.length+' traité'+(ms.length>1?'s':'')+' · '+nd+' dafim</small></h2></summary><div class="grid">'+ms.map(card).join("")+'</div></details>'}).join("");
+    return '<a class="tcard" style="--tc:'+tcol(m)+'" href="#'+m.slug+'"><span class="nm">'+m.name+'</span><span class="he" lang="he">'+m.he+'</span><span class="ds">'+m.count+" dapim"+(r?" · "+r+" étudié"+(r>1?"s":""):"")+'</span>'+(r?'<span class="bar"><i style="width:'+Math.max(2,p)+'%"></i></span>':"")+"</a>"};
+  var secs=SED.map(function(sd,k){var ms=META.filter(function(m){return (m.seder||"Nashim")===sd[0]});if(!ms.length)return "";var nd=ms.reduce(function(a,m){return a+m.count},0);return '<details class="seder" open id="sd'+k+'" style="--tc:'+SCOL[sd[0]]+'"><summary><h2><span class="sn">'+(k+1)+'</span>Seder '+sd[0]+' <small>'+sd[1]+' · '+ms.length+' traité'+(ms.length>1?'s':'')+' · '+nd+' dapim</small></h2></summary><div class="grid">'+ms.map(card).join("")+'</div></details>'}).join("");
   var sbar='<nav class="sbar" aria-label="Les six sedarim">'+SED.map(function(sd,k){return META.some(function(m){return (m.seder||"Nashim")===sd[0]})?'<a href="#" data-sd="sd'+k+'" style="--tc:'+SCOL[sd[0]]+'">'+sd[0]+'</a>':""}).join("")+'</nav>';
   var neuf=!recent().length;HOMEDAY=dkey(Date.now());
-  setMain((neuf?"":etudieBox()+homeBtns()+'<div class="jours">'+jourCard()+debCard()+"</div>")+'<section class="hero"><div class="heroin"><span class="eyebrow">Talmud de Babylone</span><h1>Le Talmud, daf par daf, en quelques minutes.</h1><p>Chaque daf est expliqué en français simple, dans l’ordre de la Guemara : la question posée, les avis, les objections, les réponses et ce qui est tranché ou non. Aucune connaissance préalable n’est nécessaire.</p>'+(neuf?'<div class="jours">'+debCard()+jourCard()+"</div>":"")+
-  '<ul class="stats"><li><b>'+tot+'</b>dafim en ligne</li><li><b>'+META.length+'</b>traités disponibles</li><li><b>'+Math.round(w/WPM/60)+' h</b>de lecture au total</li><li><b>'+rd+'</b>dafim lus par vous</li></ul></div></section>'+sbar+
-  secs+
-  '<p class="soon">Le Shas complet est en ligne : les 37 traités du Talmud de Babylone. Une version 2, encore plus détaillée et vérifiée, est en préparation.</p>'+
-  '<div class="callout"><h2 style="margin-top:.6em">Sur téléphone ou hors ligne</h2><p>Le site s’adapte à l’écran, s’installe comme une application et peut être téléchargé pour lire sans connexion.</p><a class="btn alt" href="#telecharger">Télécharger et installer</a></div>');
+  var find='<a class="hfind" href="#recherche"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Chercher un daf, un sujet, un Sage</a>';
+  setMain((neuf?'<section class="hero"><div class="heroin"><span class="eyebrow">Talmud de Babylone</span><h1>Le Talmud, daf par daf, en quelques minutes.</h1><p>Chaque daf est expliqué en français simple, dans l’ordre de la Guemara. Tu n’as besoin d’aucune connaissance pour commencer, et tout est gratuit.</p><div class="jours">'+debCard()+jourCard()+"</div></div></section>":etudieBox()+homeBtns()+'<div class="jours">'+jourCard()+debCard()+"</div>")+find+
+  '<h2 class="hall">Les '+META.length+' traités</h2><p class="fsub">'+tot.toLocaleString("fr-FR")+" dapim, environ "+Math.round(w/tot/WPM)+" minutes chacun."+(rd?" Tu en as étudié "+rd+".":"")+"</p>"+sbar+secs+
+  '<div class="callout"><h2 style="margin-top:.6em">Garde l’appli sous la main</h2><p>Installe Shas en Clair sur ton téléphone et lis même sans connexion. C’est gratuit et sans compte.</p><a class="btn alt" href="#telecharger">Installer</a></div>');
   jourFill();
   main.querySelectorAll("[data-sd]").forEach(function(x){x.onclick=function(e){e.preventDefault();var t=document.getElementById(x.dataset.sd);if(t){t.open=true;t.scrollIntoView({behavior:"smooth",block:"start"})}}});
 }
@@ -166,11 +165,16 @@ function viewTractate(m){
   var r=countRead(m),list="";
   for(var n=m.first;n<=m.last;n++)list+='<a class="dn'+(isRead(m.slug,n)?" done":"")+'" href="#'+m.slug+"-"+n+'">'+n+'</a>';
   var pdf=C.downloads?'<a class="btn alt" href="pdf/complet/'+m.slug+'.pdf" download>PDF du traité entier</a>':"";
-  setMain('<nav class="crumbs" aria-label="Fil d’Ariane"><a href="#accueil">Traités</a><span>›</span><span>Seder '+(m.seder||"Nashim")+'</span></nav><div class="band"><h1>'+m.name+' <span lang="he" class="bhe">'+m.he+'</span></h1>'+
-  '<p>Daf '+m.first+" à "+m.last+" · "+m.count+" dafim · environ "+mins(m.words/m.count)+" min par daf · "+r+" lus.</p></div>"+
-  '<div class="actions" style="margin:12px 0"><a class="btn" href="#'+m.slug+"-"+(firstUnread(m))+'">'+(r?"Prochain daf à lire":"Commencer")+'</a>'+pdf+'</div><div class="daflist">'+list+'</div>'+
-  '');
+  var suj=store.get("sujets",false);
+  setMain('<nav class="crumbs" aria-label="Fil d’Ariane"><a href="#accueil">Traités</a><span>›</span><span>Seder '+(m.seder||"Nashim")+'</span></nav><div class="band tband"><h1>'+m.name+' <span lang="he" class="bhe">'+m.he+'</span></h1>'+
+  '<p>'+m.count+" dapim · environ "+mins(m.words/m.count)+" min par daf"+(r?" · "+r+" étudié"+(r>1?"s":""):"")+"</p></div>"+
+  '<div class="actions tact"><a class="btn" href="#'+m.slug+"-"+(firstUnread(m))+'">'+(r?"Prochain daf : "+firstUnread(m):"Commencer")+'</a>'+pdf+'<button type="button" class="btn alt" id="bSuj" aria-pressed="'+suj+'">'+(suj?"Voir les numéros":"Voir les sujets")+'</button></div><div id="tl"><div class="daflist">'+list+"</div></div>");
+  $("#bSuj").onclick=function(){store.set("sujets",!suj);viewTractate(m)};
+  if(suj)idxLoad().then(function(I){var z=$("#tl"),L=I[m.slug];if(!z||!L||location.hash.slice(1).toLowerCase()!==m.slug)return;
+    z.innerHTML='<ul class="sujl">'+L.map(function(t,i){var n=m.first+i;return '<li><a href="#'+m.slug+"-"+n+'"><b>'+n+(isRead(m.slug,n)?" ✓":"")+"</b><span>"+esc(t.split("|").slice(0,3).join(" · "))+"</span></a></li>"}).join("")+"</ul>"},function(){});
 }
+/* sujets de chaque daf (titres des parties), léger : data/index.js, écrit par outils/pages.py */
+var idxP=null;function idxLoad(){if(!idxP)idxP=script("data/index.js").then(function(){return window.IDX||{}},function(e){idxP=null;throw e});return idxP}
 function firstUnread(m){for(var n=m.first;n<=m.last;n++)if(!isRead(m.slug,n))return n;return m.first}
 
 function renderItem(it){
@@ -187,20 +191,23 @@ function viewDaf(m,n){
     store.set("last",{slug:m.slug,n:n});histAdd(m.slug,n);
     var ok=verified(m,n);
     var toc=d.secs.map(function(s,i){return '<li><a href="#" data-go="s'+i+'">'+plain(s[0]).replace(/^\d+\.\s*/,"")+"</a></li>"}).join("");
-    var body=d.secs.map(function(s,i){return '<section id="s'+i+'"><h2>'+s[0]+"</h2>"+s[1].map(renderItem).join("")+'<button class="aib" type="button" data-ai="'+i+'" hidden>✦ Mieux comprendre cette partie</button></section>'}).join("");
+    var body=d.secs.map(function(s,i){return '<section id="s'+i+'"><h2>'+s[0]+"</h2>"+s[1].map(renderItem).join("")+'<div class="secb"><button class="aib" type="button" data-ai="'+i+'" hidden>✦ Mieux comprendre</button></div></section>'}).join("");
     var keep='<section class="keep"><h2>À retenir</h2><ul>'+d.resume.map(function(x){return "<li>"+x+"</li>"}).join("")+"</ul></section>";
     var hal=d.hal&&d.hal.length?'<section class="keep hal"><h2>Halakha : le Choul’han Aroukh en bref</h2><ul>'+d.hal.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul><p class="halnote">EH = Even HaEzer · YD = Yoré Déa · OH = Ora’h ’Haïm · HM = ’Hochen Michpat. Résumé simplifié : pour un cas réel, consulter un rav.</p></section>':"";
     var gl=d.gloss&&d.gloss.length?'<details class="gl"><summary>Glossaire</summary><ul>'+d.gloss.map(function(x){return "<li>"+x+"</li>"}).join("")+"</ul></details>":"";
-    var prev=n>m.first?'<a class="btn alt" href="#'+m.slug+"-"+(n-1)+'">← Daf '+(n-1)+"</a>":'<a class="btn alt" href="#'+m.slug+'">Tous les dafim</a>';
+    var prev=n>m.first?'<a class="btn alt" href="#'+m.slug+"-"+(n-1)+'">← Daf '+(n-1)+"</a>":'<a class="btn alt" href="#'+m.slug+'">Tous les dapim</a>';
     var next=n<m.last?'<a class="btn" href="#'+m.slug+"-"+(n+1)+'">Daf '+(n+1)+" →</a>":'<a class="btn" href="#'+m.slug+'">Fin du traité</a>';
     var pdf=C.downloads?'<a class="btn alt" href="pdf/'+m.slug+"/"+n+'.pdf" download>PDF du daf</a>':"";
     setMain('<div class="dafhead"><nav class="crumbs" aria-label="Fil d’Ariane"><a href="#accueil">Traités</a><span>›</span><a href="#'+m.slug+'">'+m.name+"</a><span>›</span><span>Daf "+n+'</span></nav>'+
-      '<div class="band"><span class="bnum">'+n+'</span><div><div class="bsub">'+m.name+' <span lang="he">'+m.he+"</span></div><h1>Daf "+n+'</h1></div></div><div class="chips"><span class="chip">≈ '+mins(d.w)+' min de lecture</span><span class="chip">'+d.secs.length+' parties</span><button class="chip lis" type="button" data-lis="1">🔊 Écouter la synthèse</button></div>'+
-      '<div class="pager ptop">'+prev+next+'</div><p class="plan">'+d.plan+'</p>'+(DEB?DEB.hint():"")+'<ul class="toc" aria-label="Parties du daf">'+toc+"</ul></div>"+
-      "<article>"+body+keep+hal+gl+"</article>"+
-      '<div class="actions">'+pdf+'<button class="btn alt" id="bFix" type="button">Proposer une correction</button><button class="btn alt" id="bShare" type="button">Copier le lien</button></div>'+
-      '<div class="rate"><span>Ma compréhension :</span>'+starRow(m.slug+"-"+n)+'<span id="etst" class="etst" role="status">'+studied(m.slug+"-"+n)+'</span></div><p class="sefl"><a class="btn alt" href="'+sefUrl(m.slug,n)+'" target="_blank" rel="noopener">Texte de la Guemara sur Sefaria ↗</a></p><p class="jesuis"><a href="#jesuis-'+m.slug+"-"+n+'">J’en suis à ce daf : marquer tous les dafim d’avant comme lus</a></p><p class="lisrow"><button class="btn alt lis" type="button" data-lis="1">🔊 Écouter la synthèse</button></p><section class="daffull" id="daffull" hidden></section><section class="qa" id="qa" hidden></section><div class="aiask" id="aiask" hidden><h2>Une question sur ce daf ?</h2><p>Posez votre question ou sélectionnez un passage du texte : l’IA vous l’explique plus simplement, avec des exemples.</p><div class="airow"><input id="aiq" type="text" placeholder="Ex. : je ne comprends pas pourquoi Rabbi Akiva dit cela"><button class="btn" id="aigo" type="button">Demander</button></div></div>'+
-      '<div class="pager">'+prev+next+'</div><p class="note">Synthèse de la Guemara pour la lecture. Elle ne remplace pas le texte original pour la halakha pratique.</p><button id="bMk" class="mkb" type="button">🔖</button>');
+      '<div class="band"><span class="bnum">'+n+'</span><div><div class="bsub">'+m.name+' <span lang="he">'+m.he+"</span></div><h1>Daf "+n+'</h1></div></div><div class="chips"><span class="chip">≈ '+mins(d.w)+' min de lecture</span><button class="chip lis" type="button" data-lis="1">🔊 Écouter la synthèse</button></div>'+
+      '<div class="pager ptop">'+prev+next+'</div><p class="plan">'+d.plan+'</p>'+(DEB?DEB.hint():"")+'<details class="tocd"'+(window.innerWidth>640?" open":"")+'><summary>Dans ce daf : '+d.secs.length+' parties</summary><ul class="toc" aria-label="Parties du daf">'+toc+"</ul></details></div>"+
+      "<article>"+body+'<section class="quiz" id="quiz" hidden></section>'+keep+hal+gl+"</article>"+
+      '<div class="rate"><span>Ma compréhension :</span>'+starRow(m.slug+"-"+n)+'<span id="etst" class="etst" role="status">'+studied(m.slug+"-"+n)+'</span></div>'+
+      '<div class="pager">'+prev+next+'</div>'+
+      '<div class="actions dafact"><button class="btn alt" id="bShare" type="button">Partager ce daf</button><button class="btn alt lis" type="button" data-lis="1">🔊 Écouter la synthèse</button>'+(C.pwa?'<button class="btn alt" id="bPrint" type="button">Imprimer ou PDF</button>':"")+'<button class="btn alt" id="bFix" type="button">Proposer une correction</button><a class="btn alt" href="'+sefUrl(m.slug,n)+'" target="_blank" rel="noopener">Texte de la Guemara ↗</a></div>'+
+      '<p class="jesuis"><a href="#jesuis-'+m.slug+"-"+n+'">J’en suis à ce daf : marquer tous les dapim d’avant comme étudiés</a></p>'+
+      '<div class="aiask" id="aiask" hidden><h2>Une question sur ce daf ?</h2><p>Pose ta question ou sélectionne un passage du texte : l’IA te l’explique plus simplement, avec des exemples.</p><div class="airow"><input id="aiq" type="text" aria-label="Ta question" placeholder="Ex. : pourquoi Rabbi Akiva dit cela ?"><button class="btn" id="aigo" type="button">Demander</button></div></div><section class="daffull" id="daffull" hidden></section><section class="qa" id="qa" hidden></section>'+
+      '<p class="note">Synthèse de la Guemara pour la lecture. Elle ne remplace pas le texte original, ni un rav pour la halakha pratique.</p><button id="bMk" class="mkb" type="button">🔖</button>');
     main.querySelectorAll("[data-go]").forEach(function(a){a.onclick=function(e){e.preventDefault();var t=document.getElementById(a.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})}});
     if(DEB)DEB.terms([$(".plan"),$("article")],d.gloss);
     $("#bMk").onclick=mkButton;
@@ -210,10 +217,29 @@ function viewDaf(m,n){
     posSetup(m.slug+"-"+n);
     pkSetup(m,n,d);
     corNote(m,n);
-    $("#bShare").onclick=function(){var u=location.href;try{navigator.clipboard.writeText(u).then(function(){toast("Lien copié")},function(){showCopy(u)})}catch(e){showCopy(u)}};
-  }).catch(function(){setMain('<p>Impossible de charger ce traité. Vérifiez votre connexion puis <a href="">réessayez</a>.</p>')});
+    quizSetup(m,n);
+    if($("#bPrint"))$("#bPrint").onclick=function(){var g=main.querySelector("details.gl");if(g)g.open=true;window.print()};
+    $("#bShare").onclick=function(){share(m.name+" "+n+" : "+secTitles(d)[0],siteUrl()+"daf/"+m.slug+"/"+n+".html",this)};
+  }).catch(function(){setMain('<p>Impossible de charger ce traité. Vérifie ta connexion puis <a href="">réessaie</a>.</p>')});
 }
-function toast(t){var b=$("#bShare");if(b){var o=b.textContent;b.textContent=t;setTimeout(function(){b.textContent=o},1600)}}
+/* partage : l'adresse envoyée est celle de la page publique du daf, qui donne l'aperçu dans WhatsApp */
+function siteUrl(){return C.site||location.origin+location.pathname.replace(/[^\/]*$/,"")}
+function share(text,url,b){var ko=function(){showCopy(url)},cp=function(){try{navigator.clipboard.writeText(url).then(function(){var o=b.textContent;b.textContent="Lien copié ✓";setTimeout(function(){b.textContent=o},1800)},ko)}catch(e){ko()}};
+  if(navigator.share)navigator.share({title:"Shas en Clair",text:text,url:url}).catch(function(e){if(!e||e.name!=="AbortError")cp()});else cp()}
+function secTitles(d){var t=d.secs.map(function(s){return plain(s[0]).replace(/^\d+\.\s*/,"")}).filter(function(x){return !/^(avant de commencer|la michna|michna|pour situer)$/i.test(x)});return t.length?t:["le daf expliqué en français"]}
+
+/* trois questions pour retenir : data/quiz/<traité>.js, écrit par outils/pages.py ; rien n'est noté ni compté */
+function script(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function quizSetup(m,n){
+  if(!m.quiz)return;var ok=window.QUIZ&&QUIZ[m.slug]?Promise.resolve():script("data/quiz/"+m.slug+".js");
+  ok.then(function(){var L=window.QUIZ&&QUIZ[m.slug]&&QUIZ[m.slug][n],z=$("#quiz");if(!L||!z||!CUR||CUR.k!==K(m,n))return;
+    z.innerHTML='<div class="qzh" role="heading" aria-level="2">As-tu bien suivi ?</div><div class="qzs">'+L.length+" questions, sans note. Essaie avant de lire « À retenir ».</div>"+L.map(function(q,i){return '<div class="qz" data-q="'+i+'"><div class="qzq" id="qq'+i+'">'+esc(q[0])+'</div><div class="qzo" role="group" aria-labelledby="qq'+i+'">'+q[1].map(function(o,j){return '<button type="button" data-o="'+j+'">'+esc(o)+"</button>"}).join("")+'</div><div class="qzr" role="status"></div></div>'}).join("");
+    z.hidden=false;
+    z.onclick=function(e){var b=e.target.closest("[data-o]");if(!b)return;var w=b.closest(".qz"),q=L[+w.dataset.q],good=+b.dataset.o===q[2];
+      w.querySelectorAll("[data-o]").forEach(function(x){x.setAttribute("aria-disabled","true");x.tabIndex=x===b?0:-1;if(+x.dataset.o===q[2])x.classList.add("ok")});
+      if(w.dataset.done)return;w.dataset.done=1;if(!good)b.classList.add("ko");
+      w.querySelector(".qzr").textContent=(good?"Oui, c’est ça.":"Pas tout à fait : la bonne réponse est en vert.")+(q[3]?" "+q[3]:"")};
+  },function(){})}
 function modal(html){var m=$("#modal");m.innerHTML='<div class="mbox" role="dialog" aria-modal="true">'+html+"</div>";m.hidden=false;m.onclick=function(e){if(e.target===m)closeModal()};document.onkeydown=function(e){if(e.key==="Escape")closeModal()};var f=m.querySelector("textarea,input,button");if(f)f.focus()}
 function closeModal(){var m=$("#modal");m.hidden=true;m.innerHTML="";document.onkeydown=null}
 function showCopy(u){modal("<h3>Copier le lien</h3><input id='cpy' readonly value='"+esc(u)+"'><div class='mrow'><button class='btn' id='mx' type='button'>Fermer</button></div>");var i=$("#cpy");i.select();$("#mx").onclick=closeModal}
@@ -231,7 +257,7 @@ function md(t){return esc(t).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/^#
 function rid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function dbGet(path){if(!DB)return Promise.resolve(null);return Promise.race([DB.doc(path).get().then(function(x){return x.exists?x.data():null},function(){return null}),new Promise(function(r){setTimeout(function(){r(null)},8000)})])}
 function dbSet(path,data){if(!DB)return Promise.resolve(false);return DB.doc(path).set(data).then(function(){return true},function(){return false})}
-function errMsg(e){return {not_granted:"Vous n’avez pas autorisé l’IA pour cette page.",rate_limited:"Trop de demandes en même temps. Réessayez dans un moment.",cancelled:"Arrêté.",prompt_too_large:"La demande est trop longue.",refused:"L’IA n’a pas pu répondre à cette demande."}[e&&e.code]||"La réponse n’a pas pu être obtenue. Réessayez plus tard."}
+function errMsg(e){return {not_granted:"Tu n’as pas autorisé l’IA pour cette page.",rate_limited:"Trop de demandes en même temps. Réessaie dans un moment.",cancelled:"Arrêté.",prompt_too_large:"La demande est trop longue.",refused:"L’IA n’a pas pu répondre à cette demande."}[e&&e.code]||"La réponse n’a pas pu être obtenue. Réessaie plus tard."}
 function loadEN(slug){return new Promise(function(res,rej){window.EN=window.EN||{};if(EN[slug])return res(EN[slug]);var s=document.createElement("script");s.src="data/en/"+slug+".js";s.onload=function(){EN[slug]?res(EN[slug]):rej()};s.onerror=rej;document.head.appendChild(s)})}
 function dafText(d){var t=[plain(d.plan)];d.secs.forEach(function(s){t.push("## "+plain(s[0]));s[1].forEach(function(i){if(typeof i==="string")t.push(plain(i));else if(i[0]==="box")t.push("[Encadré] "+plain(i[1]));else t.push(i.map(function(x){return "- "+plain(x)}).join("\n"))})});t.push("## À retenir");d.resume.forEach(function(x){t.push("- "+plain(x))});return t.join("\n")}
 var AIRULES="Tu es un professeur de Guemara patient qui explique en français à quelqu’un qui n’a jamais étudié le Talmud. Règles : réponds en français simple, phrases courtes ; explique le raisonnement pas à pas (la question, les avis, pourquoi chacun pense ainsi, la conclusion) ; donne un exemple concret ou une comparaison de la vie courante quand cela aide ; explique chaque mot hébreu ou araméen la première fois ; reste fidèle à la Guemara et aux textes fournis, et dis clairement quand quelque chose est incertain ou discuté au lieu d’inventer ; n’invente ni citation, ni référence, ni avis de Sage ; si la question porte sur la halakha pratique d’aujourd’hui, rappelle de consulter un rav ; reste discret et pudique sur les sujets intimes ; 150 à 350 mots ; pas de titre, au plus une courte liste.";
@@ -289,19 +315,19 @@ var ART="https://claude.ai/artifact/KpGoHQ1b7ayRuh1LUzRj24";
 /* Deux niveaux : explication simple, ou suguia complète d'après le texte de la Guemara. Toujours sur le compte Claude du lecteur. */
 function secText(sec){return plain(sec[1].map(function(x){return typeof x==="string"?x:(x[0]==="box"?x[1]:x.join(" ; "))}).join("\n"))}
 function aiChoice(m,n,d,i){var sec=d.secs[i],ti=plain(sec[0]).replace(/^\d+\.\s*/,"");
-  modal('<h3 class="aih">✦ Mieux comprendre</h3><p class="aisub">'+esc(ti)+'</p><div class="aich"><button type="button" id="c1"><b>Explication simple</b><span>Les mêmes idées, dites plus clairement, avec un exemple.</span></button><button type="button" id="c2"><b>Suguia complète</b><span>Toute la discussion, étape par étape, d’après le texte de la Guemara et Rachi, sans rien sauter.</span></button></div><p class="ainote">L’IA répond avec votre propre compte Claude, gratuit ou payant.</p><div class="mrow"><button class="btn alt" id="mx" type="button">Fermer</button></div>');
+  modal('<h3 class="aih">✦ Mieux comprendre</h3><p class="aisub">'+esc(ti)+'</p><div class="aich"><button type="button" id="c1"><b>Explication simple</b><span>Les mêmes idées, dites plus clairement, avec un exemple.</span></button><button type="button" id="c2"><b>Suguia complète</b><span>Toute la discussion, étape par étape, d’après le texte de la Guemara et Rachi, sans rien sauter.</span></button></div><p class="ainote">L’IA répond avec ton propre compte Claude, gratuit ou payant.</p><div class="mrow"><button class="btn alt" id="mx" type="button">Fermer</button></div>');
   $("#mx").onclick=closeModal;
   $("#c1").onclick=function(){aiOpen(m,n,d,{q:"Explique-moi plus clairement et plus en détail cette partie du daf : « "+plain(sec[0])+" ».\n\nTexte de cette partie :\n"+secText(sec),label:"Mieux comprendre : "+ti,cache:"expl/"+K(m,n)+"-s"+i})};
   $("#c2").onclick=function(){var tok={};aiChoice.t=tok;
     modal('<h3 class="aih">✦ Suguia complète</h3><p>Chargement du texte de la Guemara…</p><div class="mrow"><button class="btn alt" id="mx" type="button">Fermer</button></div>');$("#mx").onclick=function(){aiChoice.t=null;closeModal()};
     window.SUGUIA.prompt(m,n,ti,secText(sec)).then(function(p){if(aiChoice.t!==tok||$("#modal").hidden)return;aiOpen(m,n,d,{full:p,q:"Suguia complète : "+ti+"\n"+secText(sec),label:"Suguia complète : "+ti,cache:"expl/"+K(m,n)+"-s"+i+"-full"})},
-      function(){if(aiChoice.t!==tok||$("#modal").hidden)return;modal('<h3 class="aih">✦ Suguia complète</h3><p>Le texte de la Guemara n’a pas pu être chargé. Vérifiez votre connexion, puis réessayez.</p><div class="mrow"><button class="btn" id="mr" type="button">Réessayer</button><button class="btn alt" id="mx" type="button">Fermer</button></div>');$("#mx").onclick=closeModal;$("#mr").onclick=function(){aiChoice(m,n,d,i);$("#c2").click()}})}}
+      function(){if(aiChoice.t!==tok||$("#modal").hidden)return;modal('<h3 class="aih">✦ Suguia complète</h3><p>Le texte de la Guemara n’a pas pu être chargé. Vérifie ta connexion, puis réessaie.</p><div class="mrow"><button class="btn" id="mr" type="button">Réessayer</button><button class="btn alt" id="mx" type="button">Fermer</button></div>');$("#mx").onclick=closeModal;$("#mr").onclick=function(){aiChoice(m,n,d,i);$("#c2").click()}})}}
 /* Le lecteur pose la demande dans son propre Claude : on copie, il colle. Aucun mot de passe ni clé ne passe par le site. */
 function handoff(m,n,o,txt){var ref=m.name+" "+n,go="https://claude.ai/new?q="+encodeURIComponent((o.full?"Écris la suguia complète de ":"Aide-moi à comprendre ")+ref+", en suivant les instructions du texte que je colle ici :\n\n");
-  modal('<h3 class="aih">✦ '+esc(o.label)+'</h3><p class="aisub">Votre demande est prête'+(o.full?", avec le texte de la Guemara":"")+'. La réponse s’écrit dans votre propre compte Claude. Si vous n’en avez pas, vous pouvez en créer un gratuitement.</p><ol class="hstep"><li><button class="btn" id="hc" type="button">Copier la demande</button></li><li><a class="btn alt" id="hg" href="'+esc(go)+'" target="_blank" rel="noopener">Ouvrir Claude ↗</a></li><li>Dans Claude, <b>collez</b> puis envoyez.'+(o.full?" Si la réponse finit par « À SUIVRE », écrivez « continue ».":"")+'</li></ol><p id="hm" class="ainote" role="status"></p><details class="hsee"><summary>Voir la demande</summary><textarea id="ht" readonly rows="6"></textarea></details><p class="ainote">L’IA peut se tromper. Pour la halakha pratique, consultez un rav.</p><div class="mrow"><button class="btn alt" id="mx" type="button">Fermer</button></div>');
+  modal('<h3 class="aih">✦ '+esc(o.label)+'</h3><p class="aisub">Ta demande est prête'+(o.full?", avec le texte de la Guemara":"")+'. La réponse s’écrit dans ton propre compte Claude. Si tu n’en as pas, tu peux en créer un gratuitement.</p><ol class="hstep"><li><button class="btn" id="hc" type="button">Copier la demande</button></li><li><a class="btn alt" id="hg" href="'+esc(go)+'" target="_blank" rel="noopener">Ouvrir Claude ↗</a></li><li>Dans Claude, <b>colle</b> puis envoie.'+(o.full?" Si la réponse finit par « À SUIVRE », écris « continue ».":"")+'</li></ol><p id="hm" class="ainote" role="status"></p><details class="hsee"><summary>Voir la demande</summary><textarea id="ht" readonly rows="6"></textarea></details><p class="ainote">L’IA peut se tromper. Pour la halakha pratique, consulte un rav.</p><div class="mrow"><button class="btn alt" id="mx" type="button">Fermer</button></div>');
   $("#ht").value=txt;$("#mx").onclick=closeModal;
-  function ok(){$("#hm").textContent="Demande copiée. Ouvrez maintenant Claude.";$("#hc").textContent="Copié ✓";$("#hc").className="btn alt";$("#hg").className="btn"}
-  function ko(){var t=$("#ht");$(".hsee").open=true;t.focus();t.select();var y=false;try{y=document.execCommand("copy")}catch(e){}if(y)ok();else $("#hm").textContent="Copie refusée par l’appareil : le texte est sélectionné ci-dessous, copiez-le à la main."}
+  function ok(){$("#hm").textContent="Demande copiée. Ouvre maintenant Claude.";$("#hc").textContent="Copié ✓";$("#hc").className="btn alt";$("#hg").className="btn"}
+  function ko(){var t=$("#ht");$(".hsee").open=true;t.focus();t.select();var y=false;try{y=document.execCommand("copy")}catch(e){}if(y)ok();else $("#hm").textContent="Copie refusée par l’appareil : le texte est sélectionné ci-dessous, copie-le à la main."}
   $("#hc").onclick=function(){try{navigator.clipboard.writeText(txt).then(ok,ko)}catch(e){ko()}}}
 function aiOpen(m,n,d,o){
   var ctx=AIRULES+"\n\nVoici la synthèse en français du daf "+n+" du traité "+m.name+" (Talmud de Babylone) :\n<<<\n"+dafText(d)+"\n>>>\n\n";
@@ -309,7 +335,7 @@ function aiOpen(m,n,d,o){
   var turns=[{role:"user",content:o.full?ctx:ctx+"Demande du lecteur : "+o.q}],ctl=null,first=true,acc=[];
   function hand(){handoff(m,n,o,turns[0].content)}
   if(!AI&&!(o.cache&&DB))return hand();
-  modal('<h3 class="aih">✦ '+esc(o.label)+'</h3><div id="aiout" class="aiout" aria-live="polite"></div><div class="airow"><input id="aif" type="text" placeholder="Une autre question ? (ex. : donne un exemple)"><button class="btn" id="aifg" type="button">Envoyer</button></div><div class="mrow"><button class="btn alt" id="aist" type="button">Arrêter</button><button class="btn alt" id="aix" type="button">Fermer</button></div><p class="ainote">Réponse générée par une IA : utile pour comprendre, mais elle peut se tromper. Les réponses sont partagées avec les autres lecteurs. Pour la halakha pratique, consultez un rav.</p>');
+  modal('<h3 class="aih">✦ '+esc(o.label)+'</h3><div id="aiout" class="aiout" aria-live="polite"></div><div class="airow"><input id="aif" type="text" placeholder="Une autre question ? (ex. : donne un exemple)"><button class="btn" id="aifg" type="button">Envoyer</button></div><div class="mrow"><button class="btn alt" id="aist" type="button">Arrêter</button><button class="btn alt" id="aix" type="button">Fermer</button></div><p class="ainote">Réponse générée par une IA : utile pour comprendre, mais elle peut se tromper. Les réponses sont partagées avec les autres lecteurs. Pour la halakha pratique, consulte un rav.</p>');
   var out=$("#aiout");if(o.full){out.classList.add("long");$("#modal").onclick=null}/* long et payé par le lecteur : pas de fermeture par un clic à côté */
   if(!AI){$("#aif").parentNode.hidden=true;$("#aist").hidden=true}
   function mine(el){var b=document.createElement("button");b.type="button";b.className="btn alt";b.textContent="Continuer dans mon Claude";b.onclick=hand;el.appendChild(document.createElement("br"));el.appendChild(b)}
@@ -330,7 +356,7 @@ function aiOpen(m,n,d,o){
   function start(){
     if(!o.cache||!DB)return ask();
     var a=bubble("aia","Recherche d’une explication déjà enregistrée…");
-    dbGet(o.cache).then(function(v){if(v&&v.a&&(!v.q||v.q===o.q.slice(0,2000))){fmt(a,v.a);first=false;turns.push({role:"assistant",content:v.a});var nb=bubble("ainote","Explication déjà demandée par un lecteur. Vous pouvez poser une question de suite.");
+    dbGet(o.cache).then(function(v){if(v&&v.a&&(!v.q||v.q===o.q.slice(0,2000))){fmt(a,v.a);first=false;turns.push({role:"assistant",content:v.a});var nb=bubble("ainote","Explication déjà demandée par un lecteur. Tu peux poser une question de suite.");
         if(OWNER){var rb=document.createElement("button");rb.className="lnk";rb.type="button";rb.textContent="Refaire cette explication";rb.onclick=function(){out.innerHTML="";turns=turns.slice(0,1);first=true;ask()};nb.appendChild(document.createTextNode(" "));nb.appendChild(rb)}}
       else{out.removeChild(a);ask()}})}
   start();
@@ -349,7 +375,7 @@ function fullSetup(m,n,d){
   Promise.all([loadEN(m.slug),loadHE(m.slug)]).then(function(r){var en=r[0],he=r[1],paras=en[String(n)],hp=(he&&he[String(n)])||[];if(!paras||!paras.length){z.hidden=true;return}
     var ch=chunksOf(paras),path="trad/"+K(m,n),doc=null,running=false,ctl=null,showAr=store.get("showAr2",false);
     z.hidden=false;
-    z.innerHTML='<h2>Le daf en entier</h2><p class="fsub">Le texte complet de la Guemara, expliqué phrase par phrase (édition William Davidson / Steinsaltz, Sefaria). En gras : les mots mêmes de la Guemara. Dans le texte araméen, les mots <span class="lg r">soulignés en bleu</span> sont commentés par Rachi, <span class="lg t">en rouge</span> par Tossefot : cliquez dessus.</p><div class="frow" id="frow"></div><div id="fstat" class="fstat"></div><div class="frow"><label class="tg"><input type="checkbox" id="far"'+(showAr?" checked":"")+'> Afficher le texte araméen avec Rachi et Tossefot</label></div><div id="trout" class="trout"></div>';
+    z.innerHTML='<h2>Le daf en entier</h2><p class="fsub">Le texte complet de la Guemara, expliqué phrase par phrase (édition William Davidson / Steinsaltz, Sefaria). En gras : les mots mêmes de la Guemara. Dans le texte araméen, les mots <span class="lg r">soulignés en bleu</span> sont commentés par Rachi, <span class="lg t">en rouge</span> par Tossefot : touche-les.</p><div class="frow" id="frow"></div><div id="fstat" class="fstat"></div><div class="frow"><label class="tg"><input type="checkbox" id="far"'+(showAr?" checked":"")+'> Afficher le texte araméen avec Rachi et Tossefot</label></div><div id="trout" class="trout"></div>';
     var row=$("#frow"),stat=$("#fstat"),tro=$("#trout");
     $("#far").onchange=function(){showAr=this.checked;store.set("showAr2",showAr);render()};
     function done(){return doc&&doc.c&&ch.every(function(_,i){return doc.c[i]})}
@@ -384,7 +410,7 @@ function fullSetup(m,n,d){
       var p=doc?Promise.resolve():dbSet(path,{c:{},n:ch.length,ts:Date.now(),src:"William Davidson (Sefaria)"}).then(function(){doc={c:{},n:ch.length,ts:Date.now()}});
       render();var k=0;
       function one(){if(!running)return Promise.resolve();var i=todo[k++];if(i==null)return Promise.resolve();
-        stat.textContent="Traduction en cours… partie "+(ch.length-todo.length+k)+" sur "+ch.length+". Ne fermez pas la page.";
+        stat.textContent="Traduction en cours… partie "+(ch.length-todo.length+k)+" sur "+ch.length+". Ne ferme pas la page.";
         var src=ch[i].map(function(j){return paras[j]}),prompt="Traduis en français ce passage du Talmud de Babylone, traité "+m.name+", daf "+n+" (édition William Davidson / Steinsaltz). Règles strictes :\n- traduction fidèle et complète : ne résume pas, ne commente pas, n’ajoute rien, ne saute rien ;\n- les passages en gras <b>…</b> sont la traduction littérale de la Guemara : garde-les en gras aux mêmes endroits ; garde <i>…</i> pour les mots hébreux ou araméens ;\n- français clair et naturel ; noms des Sages en transcription française usuelle (Rabbi Yehochoua, Rav Hisda, Chmouel, Rabbi Akiva…), livres bibliques en français (Exode, Deutéronome…) ;\n- garde exactement "+src.length+" paragraphes, dans le même ordre, séparés par une ligne contenant seulement ### ;\n- réponds uniquement par la traduction.\n\nTexte :\n"+src.join("\n###\n");
         return AI(prompt,{signal:ctl.signal,modelTier:"default"}).then(function(r){var t=r.text.trim().replace(/\r/g,"").split(/\n\s*###\s*\n/).map(function(x){return x.trim()}).filter(Boolean).join("\n###\n");
           doc.c=doc.c||{};doc.c[i]=t;var u={};u.c={};u.c[i]=t;u.ts=Date.now();render();
@@ -404,7 +430,7 @@ function comOpen(m,n,j,k,h){
   var out=$("#cout"),bt=$("#cbt");
   function show(){out.innerHTML=(res.tr?'<div class="aia"><b>Traduction</b><br>'+md(res.tr)+'</div>':"")+(res.ex?'<div class="aia"><b>Explication</b><br>'+md(res.ex)+'</div>':"");
     var b="";if(AI&&DB){if(!res.tr)b+='<button class="btn" id="ctr" type="button">Traduire en français</button>';if(!res.ex)b+='<button class="btn'+(res.tr?"":" alt")+'" id="cex" type="button">Expliquer simplement</button>'}
-    else if(!res.tr&&!res.ex)b='<p class="note" style="margin:0">Ouvrez le site dans Claude pour faire traduire ou expliquer ce commentaire.</p>';
+    else if(!res.tr&&!res.ex)b='<p class="note" style="margin:0">Ouvre le site dans Claude pour faire traduire ou expliquer ce commentaire.</p>';
     bt.innerHTML=b;var x;
     if(x=$("#ctr"))x.onclick=function(){go("tr")};if(x=$("#cex"))x.onclick=function(){go("ex")}}
   function go(mode){var el=document.createElement("div");el.className="aia";el.textContent="Réflexion…";out.appendChild(el);bt.innerHTML="";ctl=new AbortController();
@@ -418,28 +444,31 @@ function comOpen(m,n,j,k,h){
 }
 function confirmBox(t){try{return window.confirm(t)}catch(e){return true}}
 function flagModal(m,n){
-  modal("<h3>Signaler une erreur de traduction</h3><p style='margin:0;color:var(--muted);font-size:.9rem'>"+m.name+" · daf "+n+". Indiquez le passage et ce qui ne va pas.</p><label for='flx'>Votre remarque</label><textarea id='flx'></textarea><p id='flm' style='font-size:.85rem;color:var(--muted)'></p><div class='mrow'><button class='btn' id='fls' type='button'>Envoyer</button><button class='btn alt' id='flq' type='button'>Fermer</button></div>");
+  modal("<h3>Signaler une erreur de traduction</h3><p style='margin:0;color:var(--muted);font-size:.9rem'>"+m.name+" · daf "+n+". Indique le passage et ce qui ne va pas.</p><label for='flx'>Ta remarque</label><textarea id='flx'></textarea><p id='flm' style='font-size:.85rem;color:var(--muted)'></p><div class='mrow'><button class='btn' id='fls' type='button'>Envoyer</button><button class='btn alt' id='flq' type='button'>Fermer</button></div>");
   $("#flq").onclick=closeModal;
-  $("#fls").onclick=function(){var t=$("#flx").value.trim();if(!t){$("#flm").textContent="Écrivez d’abord votre remarque.";return}
+  $("#fls").onclick=function(){var t=$("#flx").value.trim();if(!t){$("#flm").textContent="Écris d’abord ta remarque.";return}
     dbSet("flag/"+rid(),{k:K(m,n),t:t.slice(0,3000),ts:Date.now()}).then(function(ok){$("#flm").textContent=ok?"Merci, c’est envoyé.":"L’envoi n’a pas fonctionné.";if(ok)setTimeout(closeModal,1200)})};
 }
 
 
 /* retours des lecteurs */
 function viewAvis(){
-  navOn("avis");document.title="Votre avis · Shas en Clair";prog.style.width="0";setTc("");
-  setMain('<div class="page"><h1>Votre avis</h1><p>Le site est en test. Dites-nous ce qui vous aide, ce qui manque, ce qui est confus ou faux : chaque remarque sert à l’améliorer.</p>'+
-  '<label for="av1" style="font:600 .9rem var(--head)">Votre remarque</label><textarea id="av1" class="sbox" style="min-height:140px"></textarea>'+
+  navOn("avis");document.title="Ton avis · Shas en Clair";prog.style.width="0";setTc("");
+  setMain('<div class="page"><h1>Ton avis</h1><p>Dis ce qui t’aide, ce qui manque, ce qui est confus ou faux : chaque remarque sert à améliorer l’application.</p>'+
+  '<label for="av1" style="font:600 .9rem var(--head)">Ta remarque</label><textarea id="av1" class="sbox" style="min-height:140px"></textarea>'+
   '<label for="av2" style="font:600 .9rem var(--head);display:block;margin-top:10px">Note globale</label><select id="av2" class="sbox"><option value="">—</option><option>5 · Excellent</option><option>4 · Bien</option><option>3 · Moyen</option><option>2 · À améliorer</option><option>1 · Pas utile</option></select>'+
-  '<label for="av3" style="font:600 .9rem var(--head);display:block;margin-top:10px">Votre prénom (facultatif)</label><input id="av3" class="sbox">'+
+  '<label for="av3" style="font:600 .9rem var(--head);display:block;margin-top:10px">Ton prénom (facultatif)</label><input id="av3" class="sbox">'+
   '<p style="margin-top:14px"><button class="btn" id="avs" type="button">Envoyer</button></p><p id="avm" class="note" style="margin-left:0"></p><div id="avl"></div></div>');
   var t=$("#av1");t.value=store.get("avis-draft","");t.oninput=function(){store.set("avis-draft",t.value)};
   caps().then(function(){
-    if(!DB){$("#avm").textContent="Pour envoyer votre avis, ouvrez le site dans Claude.";$("#avs").disabled=true;return}
-    $("#avs").onclick=function(){var x=t.value.trim();if(!x){$("#avm").textContent="Écrivez d’abord votre remarque.";return}
+    var dehors=function(){var x=t.value.trim(),b=x.slice(0,3000)+($("#av2").value?"\n\nNote : "+$("#av2").value:"")+($("#av3").value.trim()?"\n\nPrénom : "+$("#av3").value.trim().slice(0,60):"");if(!x){$("#avm").textContent="Écris d’abord ta remarque.";return}
+      if(C.email){location.href="mailto:"+C.email+"?subject="+encodeURIComponent("Avis sur Shas en Clair")+"&body="+encodeURIComponent(b);$("#avm").textContent="Ta messagerie s’ouvre avec le message déjà écrit : il reste à l’envoyer.";return}
+      window.open(COREPO+"/issues/new?title="+encodeURIComponent("[Avis] "+x.slice(0,60))+"&body="+encodeURIComponent(b),"_blank","noopener");$("#avm").textContent="GitHub s’ouvre avec ton message déjà écrit : il reste à valider l’envoi là-bas."};
+    if(!DB){$("#avm").textContent=C.email?"Ton message part par e-mail.":"L’envoi passe par GitHub : il faut un compte gratuit, et ton message y est public.";$("#avs").onclick=dehors;return}
+    $("#avs").onclick=function(){var x=t.value.trim();if(!x){$("#avm").textContent="Écris d’abord ta remarque.";return}
       $("#avs").disabled=true;
       dbSet("avis/"+rid(),{t:x.slice(0,4000),note:$("#av2").value,nom:$("#av3").value.trim().slice(0,60),ts:Date.now(),page:(store.get("last",null)||{})}).then(function(ok){$("#avs").disabled=false;
-        if(ok){t.value="";store.set("avis-draft","");$("#avm").textContent="Merci ! Votre avis a bien été envoyé.";if(OWNER)list()}else $("#avm").textContent="L’envoi n’a pas fonctionné. Vous n’avez peut-être pas le droit d’écrire sur ce site : demandez au propriétaire de vous donner l’accès."})};
+        if(ok){t.value="";store.set("avis-draft","");$("#avm").textContent="Merci ! Ton avis a bien été envoyé.";if(OWNER)list()}else{$("#avm").textContent="L’envoi direct n’a pas fonctionné. Touche encore « Envoyer » pour passer par "+(C.email?"e-mail.":"GitHub (public, avec un compte gratuit).");$("#avs").onclick=dehors}})};
     function list(){DB.collection("avis").limit(500).get().then(function(sn){var it=sn.docs.map(function(x){var v=x.data();v.id=x.id;return v}).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
       $("#avl").innerHTML='<h2>Avis reçus ('+it.length+')</h2>'+it.map(function(v){return '<div class="qai"><b>'+esc(v.nom||"Anonyme")+'</b> · '+new Date(v.ts||0).toLocaleDateString("fr-FR")+(v.note?' · '+esc(v.note):'')+'<div class="qaa">'+esc(v.t||"").replace(/\n/g,"<br>")+'</div></div>'}).join("")},function(){})}
     if(OWNER)list();
@@ -450,7 +479,7 @@ function viewAvis(){
 /* écouter la synthèse : voix Claude (tts) si disponible, sinon synthèse vocale du navigateur ; rien n'est préparé d'avance */
 var TTS=null,ttsP=null,lisOn=false;
 function ttsGet(){if(ttsP)return ttsP;ttsP=(window.claude&&window.claude.use?window.claude.use("tts").catch(function(){return null}):Promise.resolve(null)).then(function(t){TTS=t;return t});return ttsP}
-var PRON=[[/\bdafim\b/gi,"dafime"],[/\bdaf\b/gi,"dafe"],[/\bMichna\b/g,"Mishna"],[/\bMichnayot\b/g,"Mishnayotte"],[/\bGuemara\b/g,"Guémara"],[/\bCh?ema\b/g,"Chéma"],[/\bShema\b/g,"Chéma"],[/\bBeit\b/g,"Bèt"],[/\bbaraïta\b/gi,"baraïta"],[/\bAmida\b/g,"Amida"],[/\bRachi\b/g,"Rachi"],[/\bTossefot\b/g,"Tossefotte"],[/\bHalakha\b/gi,"halakha"],[/\bmitsva\b/gi,"mitsva"],[/\bmitsvot\b/gi,"mitsvotte"],[/\bRav\b/g,"Rav"],[/\bRech Lakich\b/g,"Rèch Lakich"],[/\bTalmud\b/g,"Talmud"],[/\bAbayé\b/g,"Abayé"],[/\bAmen\b/g,"Amène"],[/\bKaddich\b/g,"Kaddiche"],[/\btsitsit\b/gi,"tsitsitte"],[/\btefilines\b/gi,"téfilines"],[/\bChabbat\b/g,"Chabbatte"],[/\bHillel\b/g,"Hillèl"],[/\bChammaï\b/g,"Chammaï"],[/\bterouma\b/gi,"terouma"],[/\bcohanim\b/gi,"cohanime"],[/\bSanhédrin\b/g,"Sanhédrine"],[/\bAmora[iï]m\b/g,"Amoraïme"],[/\btanna[iï]m\b/gi,"tannaïme"],[/\b(\d+)<sup>e<\/sup>/g,"$1e"],[/\s*\(([^)]*\d[^)]*)\)/g,""],[/«\s*|\s*»/g,", "],[/ ; /g,". "],[/ : /g,", "]];
+var PRON=[[/\bdapim\b/gi,"dapime"],[/\bdaf\b/gi,"dafe"],[/\bMichna\b/g,"Mishna"],[/\bMichnayot\b/g,"Mishnayotte"],[/\bGuemara\b/g,"Guémara"],[/\bCh?ema\b/g,"Chéma"],[/\bShema\b/g,"Chéma"],[/\bBeit\b/g,"Bèt"],[/\bbaraïta\b/gi,"baraïta"],[/\bAmida\b/g,"Amida"],[/\bRachi\b/g,"Rachi"],[/\bTossefot\b/g,"Tossefotte"],[/\bHalakha\b/gi,"halakha"],[/\bmitsva\b/gi,"mitsva"],[/\bmitsvot\b/gi,"mitsvotte"],[/\bRav\b/g,"Rav"],[/\bRech Lakich\b/g,"Rèch Lakich"],[/\bTalmud\b/g,"Talmud"],[/\bAbayé\b/g,"Abayé"],[/\bAmen\b/g,"Amène"],[/\bKaddich\b/g,"Kaddiche"],[/\btsitsit\b/gi,"tsitsitte"],[/\btefilines\b/gi,"téfilines"],[/\bChabbat\b/g,"Chabbatte"],[/\bHillel\b/g,"Hillèl"],[/\bChammaï\b/g,"Chammaï"],[/\bterouma\b/gi,"terouma"],[/\bcohanim\b/gi,"cohanime"],[/\bSanhédrin\b/g,"Sanhédrine"],[/\bAmora[iï]m\b/g,"Amoraïme"],[/\btanna[iï]m\b/gi,"tannaïme"],[/\b(\d+)<sup>e<\/sup>/g,"$1e"],[/\s*\(([^)]*\d[^)]*)\)/g,""],[/«\s*|\s*»/g,", "],[/ ; /g,". "],[/ : /g,", "]];
 function pron(t){t=t.replace(/<sup>e<\/sup>/g,"e");t=plain(t);PRON.forEach(function(r){t=t.replace(r[0],r[1])});return t.replace(/,\s*,/g,",").replace(/,\s*\)/g,")").replace(/\(\s*,\s*/g,"(").replace(/\s+/g," ").replace(/\s+([.,])/g,"$1").trim()}
 function lisLines(m,n,d){var L=[d.plan];
   d.secs.forEach(function(s){L.push(plain(s[0]).replace(/^\d+\.\s*/,"")+".");s[1].forEach(function(i){if(typeof i==="string")L.push(i);else if(i[0]==="box")L.push(i[1]);else i.forEach(function(x){L.push(x)})})});
@@ -483,57 +512,59 @@ function buildIndex(){
   return Promise.all(META.map(function(m){return load(m.slug)})).then(function(all){
     index=[];META.forEach(function(m,k){all[k].forEach(function(d){
       var parts=[d.plan];d.secs.forEach(function(s){parts.push(s[0]);s[1].forEach(function(i){if(typeof i==="string")parts.push(i);else if(i[0]==="box")parts.push(i[1]);else parts=parts.concat(i)})});parts=parts.concat(d.resume);
-      var t=plain(parts.join(" "));index.push({m:m,n:d.n,t:t,k:norm(t)})})});return index});
+      var t=plain(parts.join(" "));index.push({m:m,n:d.n,t:t,k:skey(t)})})});return index});
 }
+function skey(t){return norm(t).replace(/'/g,"").replace(/[^a-z0-9\u0590-\u05ff]+/g," ").trim()}
+var ALIAS={berakhot:"berachot|brakhot|brachot",erouvin:"irouvin",pessahim:"pesachim|pessakhim",beitsa:"beitza|betsa",haguiga:"chagigah|hagiga",meguila:"megila",yevamot:"yebamot",ketoubot:"ketouvot",gittin:"guittin",kidouchin:"kidushin",zevahim:"zevachim|zevakhim",menahot:"menachot|menakhot",houlin:"chullin|khoulin",bekhorot:"bechorot|behorot",arakhin:"arachin|erkhin",keritot:"kritot",makot:"maccot",taanit:"taanis","moed-katan":"moede katan"};
+/* « yoma 86 », « Pessahim 12 » : aller droit au daf */
+function dafOf(q){var x=/^(.*?)\s*(\d+)?\s*[ab]?$/.exec(skey(q)),nm=x&&x[1].replace(/ /g,""),n=x&&x[2]?+x[2]:0;if(!nm||nm.length<3)return [];
+  /* orthographes courantes ramenées à une seule : ou/u, sh/ch, lettres doublées, h final */
+  var f=function(z){return skey(z).replace(/ /g,"").replace(/ou/g,"u").replace(/sh/g,"ch").replace(/tz/g,"ts").replace(/c(?!h)/g,"k").replace(/v/g,"b").replace(/([a-z])\1/g,"$1").replace(/h$/,"")},q2=f(nm);
+  return META.filter(function(m){return [m.name,m.slug].concat((ALIAS[m.slug]||"").split("|")).some(function(z){return z&&f(z).indexOf(q2)===0})}).map(function(m){return {m:m,n:n>=m.first&&n<=m.last?n:0}}).filter(function(r){return !n||r.n})}
 function viewSearch(){
-  navOn("recherche");document.title="Chercher · Shas en Clair";prog.style.width="0";
-  setMain('<div class="page"><h1>Chercher</h1><label for="q" style="font:600 .9rem var(--head)">Un mot, un sage ou un sujet (ex. : yibboum, Rava, ’halitsa, nazir)</label><input id="q" class="sbox" type="search" autocomplete="off"><p id="rs" class="note" style="margin-left:0"></p><ul id="rl" class="res"></ul></div>');
-  var q=$("#q"),rs=$("#rs"),rl=$("#rl"),tm=null;q.focus();
-  function go(){var v=norm(q.value).trim();if(v.length<2){rl.innerHTML="";rs.textContent=v?"Tapez au moins 2 lettres.":"";return}
-    rs.textContent="Recherche…";
-    buildIndex().then(function(ix){var out=[];for(var i=0;i<ix.length&&out.length<60;i++){var p=ix[i].k.indexOf(v);if(p>=0)out.push([ix[i],p])}
-      rs.textContent=out.length?(out.length>=60?"60 premiers résultats":out.length+" résultat"+(out.length>1?"s":"")):"Aucun résultat.";
-      rl.innerHTML=out.map(function(o){var d=o[0],t=d.t,p=Math.min(o[1],t.length),a=Math.max(0,p-60),sn=t.slice(a,p+v.length+110);
-        var re=new RegExp(v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i"),e=esc(sn).replace(re,function(x){return "<mark>"+x+"</mark>"});
-        return '<li><a href="#'+d.m.slug+"-"+d.n+'">'+d.m.name+" · daf "+d.n+"</a><p>…"+e+"…</p></li>"}).join("")},function(){rs.textContent="Chargement impossible."})}
-  q.oninput=function(){clearTimeout(tm);tm=setTimeout(go,220)};
+  navOn("recherche");setTc("");document.title="Chercher · Shas en Clair";prog.style.width="0";
+  setMain('<div class="page"><h1>Chercher</h1><input id="q" class="sbox" type="search" autocomplete="off" aria-label="Chercher un daf, un sujet ou un Sage" placeholder="Yoma 86, Rabbi Akiva, Chabbat…"><div class="chips qex">'+["Hillel","techouva","mariage","bougies","rêves"].map(function(x){return '<button type="button" class="chip" data-qx="'+x+'">'+x+"</button>"}).join("")+'</div><p id="rs" class="note" style="margin-left:0" role="status"></p><ul id="rl" class="res"></ul><p id="rf" hidden><button class="btn alt" id="rfb" type="button">Chercher dans tout le texte</button></p></div>');
+  var q=$("#q"),rs=$("#rs"),rl=$("#rl"),rf=$("#rf"),tm=null,turn=0;q.value=store.get("lastq","");q.focus();
+  main.querySelectorAll("[data-qx]").forEach(function(b){b.onclick=function(){q.value=b.dataset.qx;go()}});
+  function li(m,n,h){return '<li><a href="#'+m.slug+(n?"-"+n:"")+'">'+esc(m.name)+(n?" "+n:"")+"</a><p>"+h+"</p></li>"}
+  function go(){var t=++turn,v=skey(q.value);store.set("lastq",q.value.trim());rf.hidden=true;if(v.length<2){rl.innerHTML="";rs.textContent=v?"Tape au moins 2 lettres.":"";return}
+    if(index)return full(v,t);rs.textContent="Recherche…";
+    idxLoad().then(function(I){if(t!==turn)return;var w=v.split(" "),d=dafOf(q.value),out=[],tot=0;
+      META.forEach(function(m){(I[m.slug]||[]).forEach(function(x,i){var hit=x.split("|").filter(function(y){var k=" "+skey(y);return w.every(function(z){return k.indexOf(" "+z)>=0})});if(!hit.length)return;tot++;if(out.length<60)out.push(li(m,m.first+i,esc(hit.slice(0,3).join(" · "))))})});
+      rl.innerHTML=d.map(function(r){return li(r.m,r.n,r.n?esc((I[r.m.slug][r.n-r.m.first]||"").split("|").slice(0,3).join(" · ")):"Le traité entier : "+r.m.count+" dapim")}).join("")+out.join("");
+      rs.textContent=tot?(tot>60?"60 premiers sujets sur "+tot:tot+" sujet"+(tot>1?"s":"")+" de daf"):(d.length?"":"Aucun titre de daf ne contient ces mots.");rf.hidden=false},function(){if(t===turn)rs.textContent="Chargement impossible. Vérifie ta connexion."})}
+  $("#rfb").onclick=function(){var t=++turn;rf.hidden=true;rs.textContent="Chargement du Shas entier (environ 7 Mo la première fois)…";buildIndex().then(function(){if(t===turn&&document.body.contains(q))full(skey(q.value),t)},function(){rs.textContent="Chargement impossible. Vérifie ta connexion.";rf.hidden=false})};
+  /* texte entier : l'expression exacte d'abord, puis les dapim qui contiennent tous les mots */
+  function full(v,t){var a=[],b=[],w=v.split(" "),lg=w.filter(function(z){return z.length>3});if(lg.length>1)w=lg;
+    index.forEach(function(d){var p=d.k.indexOf(v);if(p>=0){a.push([d,p,v.length]);return}if(w.length>1&&w.every(function(z){return d.k.indexOf(z)>=0}))b.push([d,d.k.indexOf(w[0]),w[0].length])});
+    var all=a.concat(b),dd=dafOf(q.value);rs.textContent=all.length?(all.length>60?"60 premiers résultats sur "+all.length:all.length+" résultat"+(all.length>1?"s":"")):(dd.length?"":"Aucun résultat.");
+    rl.innerHTML=dd.map(function(r){return li(r.m,r.n,r.n?"Ouvrir ce daf":"Le traité entier : "+r.m.count+" dapim")}).join("")+all.slice(0,60).map(function(o){var d=o[0],x=raw(d.t,o[1]),y=raw(d.t,o[1]+o[2]);return li(d.m,d.n,"…"+esc(d.t.slice(Math.max(0,x-60),x))+"<mark>"+esc(d.t.slice(x,y))+"</mark>"+esc(d.t.slice(y,y+110))+"…")}).join("")}
+  q.oninput=function(){clearTimeout(tm);tm=setTimeout(go,220)};if(q.value){q.select();go()}
 }
+/* position dans le texte affiché d'une position dans sa clé (la clé saute les signes) */
+function raw(t,p){var c=0,sp=true;for(var i=0;i<t.length;i++){var k=norm(t.charAt(i));if(k==="'"||!k)continue;if(/[a-z0-9\u0590-\u05ff]/.test(k)){if(c>=p)return i;c+=k.length;sp=false}else if(!sp){if(c>=p)return i;c++;sp=true}}return t.length}
 
 /* téléchargements, installation, hors ligne */
 var deferred=null;
-window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;var b=$("#bInst");if(b)b.disabled=false});
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;if(location.hash==="#telecharger")viewDownload()});
 function isApp(){return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true}
-function pushOK(){return swOK()&&C.vapid&&"PushManager" in window&&"Notification" in window}
-function b64u(s){var p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/")),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
-function pushOn(){return store.get("pushsub",null)}
-function enablePush(){
-  if(!pushOK()){modal("<h3>Notifications</h3><p>"+(isApp()?"Ce téléphone ne permet pas les notifications pour cette application.":"Installe d’abord l’application : dans Safari, touche Partager puis « Sur l’écran d’accueil ». Ouvre ensuite Shas en Clair depuis son icône et reviens ici.")+"</p><div class='mrow'><button class='btn' id='mx' type='button'>Fermer</button></div>");$("#mx").onclick=closeModal;return}
-  Notification.requestPermission().then(function(p){if(p!=="granted")throw new Error("refus");return navigator.serviceWorker.ready})
-  .then(function(reg){return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(C.vapid)})})})
-  .then(function(sub){var j=JSON.stringify(sub);store.set("pushsub",j);showSub(j)})
-  .catch(function(e){modal("<h3>Notifications</h3><p>"+(e&&e.message==="refus"?"Les notifications ont été refusées. Tu peux les autoriser dans Réglages › Notifications › Shas en Clair.":"Impossible d’activer les notifications : "+esc(e&&e.message||e))+"</p><div class='mrow'><button class='btn' id='mx' type='button'>Fermer</button></div>");$("#mx").onclick=closeModal})}
-function showSub(j){modal("<h3>Notifications activées sur ce téléphone</h3><p>Dernière étape : copie ce code et envoie-le à Claude dans ton projet. Le rappel quotidien partira ensuite tout seul.</p><textarea id='cpy' readonly rows='5' style='width:100%;font-size:12px'>"+esc(j)+"</textarea><div class='mrow'><button class='btn' id='mc' type='button'>Copier le code</button><button class='btn alt' id='mx' type='button'>Fermer</button></div>");
-  $("#mx").onclick=closeModal;$("#mc").onclick=function(){var b=this;try{navigator.clipboard.writeText(j).then(function(){b.textContent="Copié ✓"},function(){$("#cpy").select()})}catch(e){$("#cpy").select()}}}
 function swOK(){return C.pwa&&"serviceWorker" in navigator&&"caches" in window&&/^https?:$/.test(location.protocol)}
 function viewDownload(){
   navOn("telecharger");document.title="Télécharger · Shas en Clair";prog.style.width="0";
-  var rows=META.map(function(m){return '<div class="row"><span><b>'+m.name+'</b><br><small>'+m.count+" dafim</small></span><a class='btn alt' href='pdf/complet/"+m.slug+".pdf' download>PDF</a></div>"}).join("");
-  var pdfs=C.downloads?'<h2>Fichiers PDF</h2><p>Un PDF par traité, prêt à imprimer. Chaque page de daf propose aussi son propre PDF.</p><div class="dl">'+rows+"</div>":'<h2>Fichiers PDF</h2><p>Les PDF (un par traité et un par daf) sont disponibles sur la version hébergée du site.</p>';
-  var app=swOK()?'<h2>Application</h2><p>Installez Shas en Clair sur votre écran d’accueil : il s’ouvre comme une application, en plein écran.</p><p><button class="btn" id="bInst" type="button" '+(deferred?"":"disabled")+'>Installer l’application</button></p><p class="note" style="margin-left:0" id="instNote">Si le bouton reste grisé : sur iPhone, ouvrez le menu Partager de Safari puis « Sur l’écran d’accueil ». Sur Android, ouvrez le menu de Chrome puis « Installer l’application ». Sur ordinateur, cliquez sur l’icône d’installation dans la barre d’adresse.</p>'+
-   '<h2>Rappel quotidien</h2><p>Reçois chaque matin une notification avec tes dapim du jour.</p><p><button class="btn" id="bPush" type="button">'+(pushOn()?"Revoir mon code de notification":"🔔 Activer le rappel quotidien")+'</button></p>'+
-   '<h2>Lire sans connexion</h2><p>Téléchargez tous les dafim sur cet appareil (environ 3 Mo, sans les PDF). Ensuite le site fonctionne sans internet.</p><p><button class="btn alt" id="bOff" type="button">Télécharger pour lire hors ligne</button> <span id="offS" class="note" style="margin:0 0 0 8px"></span></p>':
-   '<h2>Application et hors ligne</h2><p>L’installation comme application et la lecture hors ligne sont disponibles sur la version hébergée du site, depuis un navigateur compatible.</p>';
-  setMain('<div class="page"><h1>Télécharger</h1>'+app+pdfs+"</div>");
+  var app=swOK()?(isApp()?'<h2>Application</h2><p>L’application est déjà installée sur cet appareil ✓</p>':'<h2>Installer l’application</h2><p>Shas en Clair s’ouvre alors comme une application, en plein écran, depuis ton écran d’accueil.</p>'+(deferred?'<p><button class="btn" id="bInst" type="button">Installer l’application</button></p>':'<ul><li><b>iPhone ou iPad :</b> dans Safari, touche Partager, puis « Sur l’écran d’accueil ».</li><li><b>Android :</b> dans Chrome, ouvre le menu ⋮, puis « Installer l’application ».</li><li><b>Ordinateur :</b> dans Chrome ou Edge, clique sur l’icône d’installation dans la barre d’adresse.</li></ul>'))+
+   '<h2>Lire sans connexion</h2><p>Les traités que tu ouvres restent lisibles sans internet. Tu peux aussi prendre tout le Shas d’un coup (environ 7 Mo à télécharger).</p><p><button class="btn alt" id="bOff" type="button">Télécharger tout le Shas</button></p><p id="offS" class="note" style="margin-left:0" role="status"></p>'+
+   '<h2>Imprimer ou garder en PDF</h2><p>En bas de chaque daf, touche « Imprimer ou PDF ». Pour un fichier, choisis « Enregistrer en PDF » dans la fenêtre d’impression.</p>':
+   '<p>L’application installable et la lecture sans connexion se trouvent sur le site.</p><p><a class="btn" href="'+esc(siteUrl())+'" target="_blank" rel="noopener">Ouvrir le site ↗</a></p>';
+  setMain('<div class="page"><h1>Installer et télécharger</h1>'+app+"</div>");
   var bi=$("#bInst");if(bi)bi.onclick=function(){if(deferred){deferred.prompt();deferred=null}};
-  var bp=$("#bPush");if(bp)bp.onclick=function(){var j=pushOn();if(j)showSub(j);else enablePush()};
   var bo=$("#bOff");if(bo)bo.onclick=function(){offline(bo,$("#offS"))};
 }
 function offline(btn,out){
-  btn.disabled=true;var urls=["./","index.html","style.css?v=8","app.js?v=9","config.js","suguia.js?v=1","debutant.js?v=1","data/meta.js","data/corrections.js","manifest.webmanifest","icons/icon-192.png"].concat(META.map(function(m){return "data/"+m.slug+".js"}));
-  caches.open("shasclair-v1").then(function(c){var i=0,fail=0;
-    (function next(){if(i>=urls.length){out.textContent=fail?"Terminé, "+fail+" fichier(s) manquant(s). Réessayez.":"Terminé : lecture hors ligne disponible.";btn.disabled=false;return}
-      out.textContent="Téléchargement "+(i+1)+" sur "+urls.length+"…";
-      c.add(urls[i++]).catch(function(){fail++}).then(next)})()}).catch(function(){out.textContent="Le navigateur refuse le stockage hors ligne.";btn.disabled=false});
+  btn.disabled=true;var urls=META.map(function(m){return "data/"+m.slug+".js"}).concat(["data/index.js"],META.filter(function(m){return m.quiz}).map(function(m){return "data/quiz/"+m.slug+".js"}));
+  caches.open("shasclair-data").then(function(c){var i=0,fail=0;
+    (function next(){if(i>=urls.length){out.textContent=fail?fail+" fichier"+(fail>1?"s n’ont":" n’a")+" pas pu être téléchargé"+(fail>1?"s":"")+". Réessaie.":"Terminé : tout le Shas est lisible sans internet ✓";btn.disabled=false;return}
+      out.textContent="Téléchargement : "+Math.round(100*i/urls.length)+" %";
+      c.add(new Request(urls[i++],{cache:"no-cache"})).catch(function(){fail++}).then(next)})()}).catch(function(){out.textContent="Ce navigateur refuse le stockage hors ligne.";btn.disabled=false});
 }
 
 function hzSettings(){
@@ -543,11 +574,14 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 document.addEventListener("change",function(e){var i=e.target.dataset&&e.target.dataset.hi;if(i==null)return;var v=Math.max(1,Math.min(365,parseInt(e.target.value,10)||1));IVL=IVL.slice();IVL[+i]=v;store.set("ivl",IVL);viewHazara();var d=$(".hzset");if(d)d.open=true});
 function viewShare(){
   navOn("partager");setTc("");document.title="Partager · Shas en Clair";prog.style.width="0";
-  var u=location.origin+location.pathname;
-  setMain('<div class="page"><h1>Partager l’application</h1><p>Fais découvrir Shas en Clair : le Talmud daf par daf, expliqué en français en 5 à 10 minutes.</p><p><button class="btn" id="bSh" type="button">Partager le lien</button></p><input id="cpy" readonly value="'+esc(u)+'" style="width:100%"><p class="note" style="margin-left:0">Sur iPhone, la personne ouvre le lien dans Safari, touche Partager puis « Sur l’écran d’accueil » pour installer l’application.</p></div>');
-  $("#bSh").onclick=function(){var b=this,t={title:"Shas en Clair",text:"Le Talmud daf par daf, expliqué en français en quelques minutes :",url:u};
-    if(navigator.share)navigator.share(t).catch(function(){});else try{navigator.clipboard.writeText(u).then(function(){b.textContent="Lien copié ✓"},function(){$("#cpy").select()})}catch(e){$("#cpy").select()}};
+  var u=siteUrl();
+  setMain('<div class="page"><h1>Partager l’application</h1><p>Fais découvrir Shas en Clair à quelqu’un qui veut étudier la Guemara en français. C’est gratuit et sans compte.</p><p><button class="btn" id="bSh" type="button">Partager le lien</button></p><input class="sbox" id="cpy" readonly aria-label="Adresse du site" value="'+esc(u)+'"><p>Pour envoyer un daf précis, ouvre-le et touche « Partager ce daf » : son sujet s’affichera dans le message.</p></div>');
+  $("#bSh").onclick=function(){share("Le Talmud daf par daf, expliqué en français en quelques minutes :",u,this)};
 }
+var MORE=[["debute","Je débute","La Guemara en 3 minutes, puis 5 dapim faciles"],["jour","Daf du jour","Le Daf Yomi d’aujourd’hui"],["etudie","Déjà étudié","Les dapim ouverts, étudiés et tes marque-pages"],["hazara","Hazara","Réviser les dapim que tu as étudiés"],["passages","Mes passages","Ce que tu as gardé, classé par catégories"],["telecharger","Installer et télécharger","Sur le téléphone, et sans connexion"],["partager","Partager l’application",""],["avis","Donner ton avis",""],["corrections","Corrections","Ce qui a changé grâce aux lecteurs"],["apropos","À propos et fiabilité",""]];
+function viewMore(){
+  navOn("plus");setTc("");document.title="Plus · Shas en Clair";prog.style.width="0";
+  setMain('<div class="page"><h1>Plus</h1><ul class="more">'+(C.donateUrl?MORE.concat([["don","Soutenir le projet",""]]):MORE).map(function(x){return '<li><a href="#'+x[0]+'"><span><b>'+x[1]+"</b>"+(x[2]?"<small>"+x[2]+"</small>":"")+'</span><span aria-hidden="true">›</span></a></li>'}).join("")+"</ul></div>")}
 function viewHazara(){
   navOn("hazara");setTc("");document.title="Hazara · Shas en Clair";prog.style.width="0";
   var f=store.get("hzf","due"),all=hzList(),end=startOfToday()+864e5,list;
@@ -556,7 +590,7 @@ function viewHazara(){
   var cnt=function(fn){return all.filter(fn).length};
   var up=[1,2,3,4,5,6,7].map(function(d){var a=end+(d-1)*864e5,b=a+864e5,c=all.filter(function(x){return x.due>=a&&x.due<b}).length,dt=new Date(a);return '<li><b>'+c+'</b><span>'+["dim","lun","mar","mer","jeu","ven","sam"][dt.getDay()]+" "+dt.getDate()+"</span></li>"}).join("");
   var tabs=[["due","À réviser aujourd’hui ("+cnt(function(x){return x.due<end})+")"],["2","1–2 étoiles"],["3","3 étoiles et moins"],["all","Tous ("+all.length+")"]].map(function(t){return '<button type="button" class="chip'+(f===t[0]?" on":"")+'" data-hf="'+t[0]+'">'+t[1]+"</button>"}).join("");
-  setMain('<div class="hzwrap"><h1>Hazara</h1><p class="fsub">Les « À retenir » des dafim que tu as étudiés, pour réviser vite. Chaque daf revient après un nombre de jours qui dépend de ta note.</p>'+hzSettings()+'<ul class="hzcal" aria-label="Les 7 prochains jours">'+up+'</ul><div class="chips">'+tabs+'</div><div id="hzl">'+(list.length?'<p class="loading">Chargement…</p>':'<p>Rien à réviser ici pour l’instant.</p>')+"</div></div>");
+  setMain('<div class="hzwrap"><h1>Hazara</h1><p class="fsub">Les « À retenir » des dapim que tu as étudiés, pour réviser vite. Chaque daf revient après un nombre de jours qui dépend de ta note.</p>'+hzSettings()+'<ul class="hzcal" aria-label="Les 7 prochains jours">'+up+'</ul><div class="chips">'+tabs+'</div><div id="hzl">'+(list.length?'<p class="loading">Chargement…</p>':'<p>Rien à réviser ici pour l’instant.</p>')+"</div></div>");
   main.querySelectorAll("[data-hf]").forEach(function(b){b.onclick=function(){store.set("hzf",b.dataset.hf);viewHazara()}});
   if(!list.length)return;
   list=list.slice(0,60);
@@ -570,17 +604,15 @@ function viewHazara(){
 function viewDonate(){
   navOn("don");document.title="Soutenir · Shas en Clair";prog.style.width="0";
   var btn=C.donateUrl?'<p><a class="btn" href="'+esc(C.donateUrl)+'" rel="noopener">Faire un don</a></p>':'<p class="note" style="margin-left:0">Le lien de don sera ajouté ici très bientôt.</p>';
-  setMain('<div class="page"><h1>Soutenir le projet</h1><p>Shas en Clair est en accès libre. Si ces résumés vous aident à avancer dans l’étude, un don permet de continuer à écrire, relire et publier les traités suivants.</p>'+btn+(C.donateNote?"<p>"+esc(C.donateNote)+"</p>":"")+
+  setMain('<div class="page"><h1>Soutenir le projet</h1><p>Shas en Clair est en accès libre. Si ces résumés t’aident à avancer dans l’étude, un don permet de continuer à écrire, relire et publier les traités suivants.</p>'+btn+(C.donateNote?"<p>"+esc(C.donateNote)+"</p>":"")+
   '<h2>Autres façons d’aider</h2><ul><li>Signaler une erreur avec le bouton « Proposer une correction » en bas de chaque daf.</li><li>Faire connaître le site à quelqu’un qui débute.</li></ul></div>');
 }
 function viewAbout(){
   navOn("");document.title="À propos · Shas en Clair";prog.style.width="0";
-  var rows=META.map(function(m){return "<tr><td>"+m.name+"</td><td>"+m.count+"</td><td>≈ "+mins(m.words/m.count)+" min</td></tr>"}).join("");
   setMain('<div class="page"><h1>À propos et fiabilité</h1><p>Chaque daf est résumé dans l’ordre de la Guemara : on y trouve le contexte, la question, les avis attribués à leur auteur, les objections, les réponses et la conclusion, en distinguant ce qui est établi de ce qui reste non tranché. Les termes techniques sont expliqués dans le texte.</p>'+
-  '<h2>Sources et corrections</h2><p>Les résumés sont écrits à partir du texte de la Guemara (édition Steinsaltz, Sefaria). Une erreur d’attribution ou d’interprétation reste possible : si vous en voyez une, sélectionnez le passage puis touchez « Corriger ce passage ». <a href="#corrections">Voir les corrections déjà faites</a>.</p>'+
-  '<h2>Durée de lecture</h2><p>Les durées sont calculées à 200 mots par minute. Les dafim de Yevamot sont les plus détaillés ; ceux des autres traités sont plus courts et seront enrichis.</p>'+
-  '<div style="overflow-x:auto"><table class="tb"><thead><tr><th>Traité</th><th>Dafim</th><th>Lecture moyenne</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
-  '<p class="note" style="margin-left:0">Ces résumés servent à étudier et à comprendre. Pour une décision de halakha pratique, consultez un rav.</p></div>');
+  '<h2>Sources et corrections</h2><p>Les résumés sont écrits à partir du texte de la Guemara (édition Steinsaltz, Sefaria). Une erreur d’attribution ou d’interprétation reste possible : si tu en vois une, sélectionne le passage puis touche « Corriger ce passage ». <a href="#corrections">Voir les corrections déjà faites</a>.</p>'+
+  '<h2>Ce qui a été vérifié</h2><p>Les textes ont été écrits et contrôlés avec l’aide d’une intelligence artificielle, à partir de la Guemara. Les halakhot ont été comparées au texte hébreu du Choul’han Aroukh. Cela ne remplace pas la relecture d’un rav.</p>'+
+  '<p class="note" style="margin-left:0">Ces résumés servent à étudier et à comprendre. Pour une décision de halakha pratique, consulte un rav.</p></div>');
 }
 
 /* Mes passages : garder des passages de la Guemara, classés par catégories */
@@ -590,11 +622,11 @@ function pkSave(){store.set("pks",pks);store.set("pcats",pcats)}
 function pkSan(t){return esc(String(t)).replace(/&lt;(\/?)(b|i|em|strong|sup)&gt;/g,"<$1$2>").replace(/&lt;br\s*\/?&gt;/g,"<br>")}
 function pkParas(sec){var out=[];sec[1].forEach(function(x){if(typeof x==="string")out.push(x);else if(x[0]==="box")out.push(x[1]);else x.forEach(function(y){out.push("• "+y)})});return out}
 function pkHas(slug,n,i){return pks.some(function(p){return p.slug===slug&&p.n===n&&p.sec===i&&!p.sel})}
-function pkMark(){if(!PKCTX)return;main.querySelectorAll("[data-pk]").forEach(function(b){var on=pkHas(PKCTX.m.slug,PKCTX.n,+b.dataset.pk);b.classList.toggle("on",on);b.textContent=on?"★ Passage gardé":"☆ Garder ce passage"})}
+function pkMark(){if(!PKCTX)return;main.querySelectorAll("[data-pk]").forEach(function(b){var on=pkHas(PKCTX.m.slug,PKCTX.n,+b.dataset.pk);b.classList.toggle("on",on);b.textContent=on?"★ Gardé":"☆ Garder"})}
 function pkSetup(m,n,d){
   PKCTX={m:m,n:n,d:d};
   main.querySelectorAll("article section[id^='s']").forEach(function(s){var i=+s.id.slice(1);if(isNaN(i)||!d.secs[i])return;var h=s.querySelector("h2");if(!h)return;
-    var b=document.createElement("button");b.type="button";b.className="pkb";b.dataset.pk=i;h.insertAdjacentElement("afterend",b)});
+    var b=document.createElement("button");b.type="button";b.className="pkb";b.dataset.pk=i;(s.querySelector(".secb")||s).appendChild(b)});
   pkMark();
   main.querySelectorAll("[data-pk]").forEach(function(b){b.onclick=function(){var i=+b.dataset.pk,sec=d.secs[i];
     var ex=pks.filter(function(p){return p.slug===m.slug&&p.n===n&&p.sec===i&&!p.sel})[0];
@@ -644,9 +676,9 @@ function viewPassages(){
   var mg='<details class="hzset pkman"><summary>Gérer mes catégories</summary><ul class="pkcl">'+pcats.map(function(c,i){return '<li><input type="text" maxlength="40" value="'+esc(c)+'" data-pr="'+i+'"><button type="button" class="ic" data-pu="'+i+'" aria-label="Monter">↑</button><button type="button" class="ic" data-px="'+i+'" aria-label="Supprimer">✕</button></li>'}).join("")+
     '</ul><div class="airow"><input id="pknc2" type="text" maxlength="40" placeholder="Nouvelle catégorie"><button class="btn alt" id="pkadd2" type="button">Ajouter</button></div>'+
     '<p class="fsub">Tes passages restent sur cet appareil. Pour les transférer (par exemple de l’ordinateur au téléphone), exporte-les puis importe le fichier sur l’autre appareil.</p><div class="mrow" style="justify-content:flex-start"><button class="btn alt" id="pkexp" type="button">Exporter</button><button class="btn alt" id="pkimp" type="button">Importer</button><input type="file" id="pkfile" accept=".json,application/json" hidden></div></details>';
-  setMain('<div class="hzwrap"><h1>Mes passages</h1><p class="fsub">Les passages de la Guemara que tu as gardés, classés par catégories. Pour en garder un, touche « ☆ Garder ce passage » sous le titre d’une partie, ou sélectionne quelques lignes du texte.</p>'+
+  setMain('<div class="hzwrap"><h1>Mes passages</h1><p class="fsub">Les passages de la Guemara que tu as gardés, classés par catégories. Pour en garder un, touche « ☆ Garder » à la fin d’une partie, ou sélectionne quelques lignes du texte.</p>'+
     (pks.length?'<input class="sbox" id="pkq" type="search" placeholder="Chercher dans mes passages" value="'+esc(q)+'"><div class="chips pktabs">'+tabs+"</div>":"")+
-    '<div id="pkl">'+(cards||(pks.length?"<p>Aucun passage ici.</p>":'<p>Tu n’as encore gardé aucun passage. Ouvre un daf et touche « ☆ Garder ce passage ».</p>'))+"</div>"+mg+"</div>");
+    '<div id="pkl">'+(cards||(pks.length?"<p>Aucun passage ici.</p>":'<p>Tu n’as encore gardé aucun passage. Ouvre un daf et touche « ☆ Garder » à la fin d’une partie.</p>'))+"</div>"+mg+"</div>");
   main.querySelectorAll("[data-pf]").forEach(function(b){b.onclick=function(){store.set("pkf",b.dataset.pf);viewPassages()}});
   main.querySelectorAll(".pkquote.cl").forEach(function(q){q.onclick=function(){q.classList.toggle("cl")}});
   var qi=$("#pkq");if(qi)qi.oninput=function(){store.set("pkq",qi.value);clearTimeout(qi.t);qi.t=setTimeout(function(){viewPassages();var z=$("#pkq");if(z){z.focus();z.setSelectionRange(z.value.length,z.value.length)}},300)};
@@ -707,17 +739,17 @@ function corIssue(m,n,sel,p,rem,avis){
 function corOpen(m,n,sel){
   var dk="draft-"+K(m,n),p=sel?(sel.item||sel.t):"",avis="",ctl=null,busy=false;
   modal("<h3>Corriger ce passage</h3><p class='pksrc'>"+esc(m.name)+" · daf "+n+"</p>"+
-    (sel?"<div class='pkquote'><p>« "+esc(sel.t.slice(0,1200))+" »</p></div>":"<label for='cop'>Le passage concerné</label><textarea id='cop' class='cosm' placeholder='Copiez ici la phrase. Plus simple : fermez, sélectionnez la phrase dans le daf, puis touchez « Corriger ce passage ».'></textarea>")+
+    (sel?"<div class='pkquote'><p>« "+esc(sel.t.slice(0,1200))+" »</p></div>":"<label for='cop'>Le passage concerné</label><textarea id='cop' class='cosm' placeholder='Copie ici la phrase. Plus simple : ferme, sélectionne la phrase dans le daf, puis touche « Corriger ce passage ».'></textarea>")+
     "<label for='cor'>Qu’est-ce qui est faux ou mal dit ?</label><textarea id='cor' class='cosm' maxlength='1200' placeholder='Ex. : ce n’est pas Rava qui dit cela, c’est Abayé.'>"+esc(store.get(dk,""))+"</textarea>"+
     "<div id='cov' aria-live='polite'></div><div class='mrow' id='cob'></div><p class='ainote' id='coi'></p>");
   var R=$("#cor"),V=$("#cov"),B=$("#cob"),I=$("#coi");R.oninput=function(){store.set(dk,R.value);V.innerHTML="";if(avis){avis="";draw()}};
   if(!sel)$("#cop").oninput=function(){if(avis){avis="";V.innerHTML="";draw()}};
   function live(){return document.body.contains(R)}
   function say(t){V.innerHTML='<p class="costat">'+esc(t)+"</p>"}
-  function vals(){if(!sel)p=$("#cop").value.trim();if(p.length<8){say("Indiquez d’abord le passage concerné.");return null}var r=R.value.trim();if(r.length<8){say("Expliquez en quelques mots ce qui ne va pas.");R.focus();return null}return r}
+  function vals(){if(!sel)p=$("#cop").value.trim();if(p.length<8){say("Indique d’abord le passage concerné.");return null}var r=R.value.trim();if(r.length<8){say("Explique en quelques mots ce qui ne va pas.");R.focus();return null}return r}
   function draw(){if(!live())return;
     B.innerHTML=(AI&&!avis?'<button class="btn" id="cok" type="button"'+(busy?" disabled":"")+'>✦ Vérifier avec l’IA</button>':"")+'<button class="btn'+(AI&&!avis?" alt":"")+'" id="cos" type="button"'+(busy?" disabled":"")+'>Envoyer la remarque</button>'+(AI?"":'<button class="btn alt" id="coh" type="button">✦ Vérifier d’abord avec mon Claude</button>')+'<button class="btn alt" id="mx" type="button">Fermer</button>';
-    I.textContent=(AI?"La vérification utilise votre propre compte Claude. ":"")+"Votre remarque est comparée à la Guemara, à part, avant tout changement du texte."+(canDb()?"":" L’envoi passe par GitHub : il faut un compte gratuit, et la remarque y est publique.");
+    I.textContent=(AI?"La vérification utilise ton propre compte Claude. ":"")+"Ta remarque est comparée à la Guemara, à part, avant tout changement du texte."+(canDb()?"":" L’envoi passe par GitHub : il faut un compte gratuit, et la remarque y est publique.");
     $("#mx").onclick=function(){if(ctl)ctl.abort();closeModal()};if($("#cok"))$("#cok").onclick=check;$("#cos").onclick=send;if($("#coh"))$("#coh").onclick=function(){var r=vals();if(r){say("Chargement du texte de la Guemara…");corHand(m,n,sel,p,r)}}}
   function canDb(){return !!(DB&&W)}
   var W=false;
@@ -726,14 +758,14 @@ function corOpen(m,n,sel){
       var go=function(x){return AI(corPrompt(m,n,sel,p,r,x),{signal:ctl.signal,cache:false})};
       return go(s.long).catch(function(e){if(e&&e.code==="prompt_too_large")return go(s.court);throw e})
     }).then(function(a){if(!live())return;var o=corJson(a.text);if(!o)throw {code:"json"};
-      var ti={fonde:"Vous avez raison",non_fonde:"Le passage semble juste",incertain:"Impossible de trancher ici"}[o.verdict];avis=ti+". "+(o.explication||"")+(o.proposition?" Proposition : "+o.proposition:"");
+      var ti={fonde:"Tu as raison",non_fonde:"Le passage semble juste",incertain:"Impossible de trancher ici"}[o.verdict];avis=ti+". "+(o.explication||"")+(o.proposition?" Proposition : "+o.proposition:"");
       V.innerHTML='<div class="cov '+o.verdict+'"><b>'+ti+"</b><p>"+esc(o.explication||"")+"</p>"+(o.citation?'<p class="cosrc">Source : « '+esc(o.citation)+" »</p>":"")+(o.verdict==="fonde"&&o.proposition?"<p><b>Proposition :</b> "+esc(o.proposition)+"</p>":"")+"</div>"
-    }).catch(function(e){if(live())say(e&&e.code==="nosrc"?"Le texte source de ce daf n’a pas pu être chargé. Vous pouvez envoyer la remarque sans cette vérification.":e&&e.code==="json"?"L’IA n’a pas donné de réponse claire. Réessayez, ou envoyez la remarque telle quelle.":errMsg(e))
+    }).catch(function(e){if(live())say(e&&e.code==="nosrc"?"Le texte source de ce daf n’a pas pu être chargé. Tu peux envoyer la remarque sans cette vérification.":e&&e.code==="json"?"L’IA n’a pas donné de réponse claire. Réessaie, ou envoie la remarque telle quelle.":errMsg(e))
     }).then(function(){busy=false;draw()})}
   function send(){var r=vals();if(!r)return;
     if(!canDb()){window.open(corIssue(m,n,sel,p,r,avis),"_blank","noopener");say("GitHub s’ouvre avec la remarque déjà écrite : il reste à valider l’envoi là-bas.");return}
     busy=true;draw();dbSet("corr/"+rid(),{k:K(m,n),passage:(sel?sel.t:p).slice(0,2500),paragraphe:p.slice(0,2500),remarque:r.slice(0,1200),avis:avis.slice(0,1500),ts:Date.now(),etat:"recue"}).then(function(ok){busy=false;if(!live())return;
-      if(ok){store.set(dk,"");R.value="";avis="";draw();say("Merci, la remarque est enregistrée.")}else{W=false;draw();say("L’enregistrement n’a pas fonctionné. Touchez encore « Envoyer » pour passer par GitHub.")}})}
+      if(ok){store.set(dk,"");R.value="";avis="";draw();say("Merci, la remarque est enregistrée.")}else{W=false;draw();say("L’enregistrement n’a pas fonctionné. Touche encore « Envoyer » pour passer par GitHub.")}})}
   draw();
   caps().then(function(){if(OWNER){W=true;return}if(USR&&USR.can)return Promise.resolve(USR.can("data.write")).then(function(x){W=x===true},function(){})}).then(draw)}
 function fixModal(m,n){corOpen(m,n,null)}
@@ -747,7 +779,7 @@ function viewCorr(){
   navOn("");document.title="Corrections · Shas en Clair";prog.style.width="0";setTc("");setMain('<p class="loading">Chargement…</p>');
   corLoad().then(function(){if(location.hash.toLowerCase()!=="#corrections")return;
     var l=corList().filter(function(c){return pk(c.k)}).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
-    setMain('<div class="page"><h1>Corrections</h1><p>Vous voyez une erreur ou une phrase confuse ? Sélectionnez-la dans le daf, touchez « ✎ Corriger ce passage » et dites ce qui ne va pas.</p><ul class="cohow"><li>La remarque est comparée au texte de la Guemara et à Rachi.</li><li>Une remarque ne change jamais le texte directement : elle est relue à part, et la source qui la confirme est notée ici.</li><li>Les halakhot ne sont corrigées qu’avec l’accord du responsable du site.</li><li>L’ancien texte est conservé, et une correction peut être annulée.</li></ul>'+
+    setMain('<div class="page"><h1>Corrections</h1><p>Tu vois une erreur ou une phrase confuse ? Sélectionne-la dans le daf, touche « ✎ Corriger ce passage » et dis ce qui ne va pas.</p><ul class="cohow"><li>La remarque est comparée au texte de la Guemara et à Rachi.</li><li>Une remarque ne change jamais le texte directement : elle est relue à part, et la source qui la confirme est notée ici.</li><li>Les halakhot ne sont corrigées qu’avec l’accord du responsable du site.</li><li>L’ancien texte est conservé, et une correction peut être annulée.</li></ul>'+
       (l.length?"<h2>Ce qui a changé ("+l.length+")</h2>"+l.map(function(c){var x=pk(c.k);return '<div class="coh'+(corOn(c)?"":" off")+'"><p class="cohd"><a href="#'+c.k+'">'+esc(x.m.name)+" "+x.n+"</a> · "+new Date(c.ts||0).toLocaleDateString("fr-FR")+(corOn(c)?"":" · <b>annulée</b>"+(c.motif?" ("+esc(c.motif)+")":""))+'</p><p class="coav"><b>Avant :</b> '+pkSan(c.avant)+'</p><p class="coap"><b>Après :</b> '+pkSan(c.apres)+"</p><p><b>Pourquoi :</b> "+esc(c.pourquoi||"")+"</p>"+(c.source?'<p class="cosrc">'+esc(c.source.ref||"")+" : « "+esc(c.source.citation||"")+" »</p>":"")+"</div>"}).join(""):"<p>Aucune correction pour l’instant.</p>")+"</div>")})}
 
 /* <<< corrections */
@@ -758,7 +790,8 @@ function route(){
   if(hsh==="jour"){var jr=jourInfo();if(!jr||jr.y.absent)return viewHome();history.replaceState(null,"","#"+jr.k);return route()}
   if(hsh==="recherche")return viewSearch();
   if(hsh==="telecharger")return viewDownload();
-  if(hsh==="don")return viewHome();
+  if(hsh==="don")return C.donateUrl?viewDonate():viewHome();
+  if(hsh==="plus")return viewMore();
   if(hsh==="avis")return viewAvis();
   if(hsh==="apropos")return viewAbout();
   if(hsh==="etudie")return viewEtudie();
@@ -775,8 +808,8 @@ function route(){
   viewHome();
 }
 window.addEventListener("hashchange",route);
-var topEl=document.querySelector(".top"),lastY=window.scrollY||0;window.addEventListener("scroll",function(){var y=window.scrollY||0;if(topEl){if(y>lastY+6&&y>80)topEl.classList.add("hid");else if(y<lastY-6||y<80)topEl.classList.remove("hid")}lastY=y},{passive:true});
-window.addEventListener("hashchange",function(){if(topEl)topEl.classList.remove("hid")});
+var topEl=document.querySelector(".top"),lastY=window.scrollY||0;window.addEventListener("scroll",function(){var y=window.scrollY||0;if(topEl){if(y>lastY+6&&y>80){topEl.classList.add("hid");document.body.classList.add("reading")}else if(y<lastY-6||y<80){topEl.classList.remove("hid");document.body.classList.remove("reading")}}lastY=y},{passive:true});
+window.addEventListener("hashchange",function(){if(topEl)topEl.classList.remove("hid");document.body.classList.remove("reading")});
 window.addEventListener("scroll",function(){var a=$("article");if(!a){return}var r=a.getBoundingClientRect(),t=a.offsetHeight-window.innerHeight*0.6,p=Math.min(1,Math.max(0,-r.top/Math.max(1,t)));prog.style.width=(p*100)+"%";
 },{passive:true});
 if(swOK()){try{navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}}

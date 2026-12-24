@@ -1,0 +1,9 @@
+/* Images d'aperçu (WhatsApp, réseaux) : une par traité + accueil.  node outils/images.js  (Playwright + Chromium) */
+const {chromium}=require("playwright"),fs=require("fs"),path=require("path"),R=path.dirname(__dirname);
+global.window={};eval(fs.readFileSync(R+"/data/meta.js","utf8"));
+const COL={"Zeraïm":"#b8860b","Moëd":"#27508a","Nashim":"#8a3f9e","Nezikin":"#0f7b6c","Kodachim":"#b5482b","Tohorot":"#3d6fb8"};
+const doc=(c,he,t,s)=>`<body style="margin:0;width:1200px;height:630px;box-sizing:border-box;padding:70px 80px;background:linear-gradient(120deg,${c},#10182b);color:#fff;font-family:'Segoe UI',Inter,Roboto,'Liberation Sans',sans-serif;display:flex;flex-direction:column;justify-content:space-between"><div style="display:flex;align-items:center;gap:22px;font-size:40px;font-weight:700"><span style="display:grid;place-items:center;width:76px;height:76px;border-radius:20px;background:#1b2b4b;border:4px solid #e8c35a;font:52px 'Noto Serif Hebrew',FreeSerif,serif">ש</span>Shas en Clair</div><div><div style="font:84px/1.1 'Noto Serif Hebrew',FreeSerif,serif;opacity:.85" lang="he">${he}</div><div style="font-size:${t.length>16?78:112}px;font-weight:800;line-height:1.08;margin-top:14px">${t}</div></div><div style="font-size:40px;color:#f0d37a;font-weight:600">${s}</div></body>`;
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1200,height:630}});fs.mkdirSync(R+"/icons/og",{recursive:true});
+const go=async(n,h)=>{await p.setContent(h);await p.screenshot({path:`${R}/icons/og/${n}.jpg`,type:"jpeg",quality:84})};
+await go("accueil",doc("#3d4fb8","תלמוד בבלי","Le Talmud en français, daf par daf","5 à 10 minutes par daf · gratuit"));
+for(const m of window.META)await go(m.slug,doc(COL[m.seder],m.he,m.name,"La Guemara expliquée en français simple"));await b.close()})();

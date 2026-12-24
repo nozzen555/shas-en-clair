@@ -57,3 +57,5 @@ L'ancien texte revient et la ligne reste dans l'historique, marquée « annulée
 
 Si un daf est réécrit, ses anciennes corrections cessent simplement de s'appliquer ; `journal` les signale.
 Tests : `python3 outils/test_corrections.py`.
+
+Après toute correction appliquée ou annulée : `python3 outils/pages.py`, pour que les pages publiques (`daf/`) suivent, puis publier.

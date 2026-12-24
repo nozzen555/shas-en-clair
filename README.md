@@ -3,6 +3,8 @@
 Le Talmud de Babylone daf par daf, résumé en français. Application web installable (iPhone : Safari › Partager › « Sur l’écran d’accueil »).
 
 - `data/` : un fichier par traité.
-- `sw.js` : lecture hors ligne et notifications.
+- `sw.js` : lecture hors ligne.
 - `data/corrections.js` : corrections issues des remarques des lecteurs (voir `outils/CORRECTIONS.md`).
-- `.github/workflows/rappel.yml` : rappel quotidien (secret `PUSH`).
+- `daf/`, `sitemap.xml`, `data/index.js`, `data/quiz/` : fabriqués par `python3 outils/pages.py`. **À relancer après tout changement dans `data/` ou `outils/questions/`** (pages Google, aperçus WhatsApp, recherche, questions).
+- `outils/questions/<traité>.txt` : questions de fin de daf (`#` daf, `Q` question, `+` bonne réponse, `-` mauvaise, `=` explication).
+- À chaque version : augmenter les `?v=` de `index.html` et les mêmes numéros dans `sw.js`.
