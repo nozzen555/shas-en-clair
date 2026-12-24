@@ -949,3 +949,101 @@ Q Et le vin posé sur la table devant lui ?
 + Interdit
 - Permis
 - Offert
+
+# 70
+Q Des voleurs, peut-être juifs, cherchaient peut-être de l’argent. Que dit-on du vin ?
++ Il est permis
+- Il est interdit
+- On le vend
+Q Je confie ma clé à un non-Juif. Que dit-on du vin ?
++ Il reste permis
+- Il est interdit
+- Il est à lui
+Q Une troupe passe en temps de paix. Que devient le vin des tonneaux ouverts ?
++ Interdit
+- Permis
+- Offert aux soldats
+
+# 71
+Q Pourquoi les soldats en guerre n’interdisent-ils pas le vin ?
++ Ils n’ont pas le temps des libations
+- Ils n’aiment pas le vin
+- Ils sont loin
+Q Quand fixe-t-on le prix du vin vendu à un non-Juif ?
++ Avant de le mesurer
+- Après
+- Jamais
+Q On propose un salaire en vin interdit. Peut-on le refuser ?
++ Oui, tant qu’on ne l’a pas reçu
+- Non
+- Seulement un an après
+
+# 72
+Q Un non-Juif acquiert-il en tirant l’objet à lui ?
++ Oui
+- Non
+- Seulement la nuit
+Q Aucun prix n’est fixé. La vente est-elle conclue ?
++ Non
+- Oui
+- À moitié
+Q Quelle question reste ouverte ?
++ Le jet relie-t-il deux liquides ?
+- Le vin est-il rouge ?
+- Qui a planté la vigne ?
+
+# 73
+Q Du vin interdit tombe dans du vin permis. Quelle quantité interdit ?
++ La plus petite
+- La moitié
+- Un tonneau
+Q Et dans de l’eau ?
++ Seulement s’il donne du goût
+- Toujours
+- Jamais
+Q Que fait l’eau tombée aussi dans la cuve ?
++ Elle annule le vin interdit
+- Elle interdit tout
+- Rien
+
+# 74
+Q Une idole est mêlée à d’autres statues. S’annule-t-elle ?
++ Jamais
+- Dans soixante
+- Dans deux
+Q Comment nettoie-t-on un pressoir de bois, selon les Sages ?
++ En le grattant
+- En le regardant
+- En le peignant
+Q Quel pressoir reste interdit ?
++ Celui d’argile
+- Celui de pierre
+- Celui de bois
+
+# 75
+Q J’achète une casserole neuve en métal à un non-Juif. Que fais-je ?
++ Je la plonge au mikvé
+- Rien
+- Je la casse
+Q Et si je l’emprunte ?
++ Pas d’immersion
+- Trois immersions
+- Je la peins
+Q Comment cachérise-t-on un ustensile ?
++ Selon son usage
+- Toujours par le froid
+- Au soleil
+
+# 76
+Q Comment nettoie-t-on ce qui a absorbé un interdit au feu ?
++ En le chauffant à blanc
+- À l’eau froide
+- Avec du sel
+Q Comment nettoie-t-on un couteau pour des aliments froids ?
++ En le plantant dix fois en terre
+- En le jetant
+- En le séchant
+Q Selon la Torah, quel ustensile est interdit ?
++ Celui utilisé le jour même
+- Celui de l’an dernier
+- Aucun
