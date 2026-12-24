@@ -935,3 +935,731 @@ Q La melika est faite au couteau. Que dit-on de l’oiseau ?
 + Il est nevela
 - Il est permis
 - Il est offert
+
+# 69
+Q De quelle histoire apprend-on le dayo ?
++ Celle de Miriam
+- Celle de Yona
+- Celle d’Esther
+Q La melika faite par un non-Cohen rend-elle l’oiseau nevela, selon Rabbi Yo’hanan ?
++ Non
+- Oui
+- Seulement la nuit
+Q Et une melika faite hors de l’azara ?
++ Oui
+- Non
+- On ne sait rien
+
+# 70
+Q On mange la graisse d’une nevela. Combien d’interdits, selon Rava ?
++ Deux
+- Aucun
+- Dix
+Q L’egla aroufa est-elle une nevela ?
++ Non
+- Oui
+- Un jour
+Q L’oiseau d’une espèce interdite, mort, rend-il tamé ?
++ Non
+- Oui
+- Seulement gros
+
+# 71
+Q Un animal totalement interdit est mêlé à dix mille offrandes. Que fait-on ?
++ Toutes meurent
+- On les offre
+- On en prend une au hasard
+Q Deux offrandes du même type sont mêlées. Que fait-on ?
++ On offre chacune pour son propriétaire
+- On les vend
+- On les libère
+Q L’animal est interdit seulement pour l’autel. Que fait-on du mélange ?
++ On attend un défaut, puis on vend
+- On le brûle
+- On l’offre
+
+# 72
+Q Une chose importante, comptée à l’unité, s’annule-t-elle ?
++ Non
+- Oui
+- Dans deux
+Q Combien de choses importantes comptent les Sages ?
++ Six
+- Cent
+- Une
+Q Et Rabbi Akiva ?
++ Sept
+- Six
+- Deux
+
+# 73
+Q Une chose reste à sa place parmi d’autres. Comment juge-t-on le doute ?
++ Moitié-moitié
+- Selon la majorité
+- On l’oublie
+Q Pourquoi ne fait-on pas courir le troupeau ?
++ Les Sages l’ont interdit
+- Il est fatigué
+- C’est bruyant
+Q Que sont les êtres vivants, selon Rav Achi ?
++ Importants : ils ne s’annulent pas
+- Sans valeur
+- Toujours permis
+
+# 74
+Q Un anneau du mélange tombe dans la mer. Que dit-on ?
++ C’est celui qui était interdit
+- C’est un bon
+- Rien
+Q Comment vend-on alors les autres, selon Rav ?
++ Deux par deux
+- Un par un
+- Jamais
+Q Un doute dans un doute, selon Rabbi Chimon ?
++ Permis
+- Interdit
+- Puni
+
+# 75
+Q Des offrandes sont mêlées à un bekhor. Comment les mange-t-on ?
++ Comme le bekhor
+- Comme du poulet
+- On ne les mange pas
+Q Comment distingue-t-on le ’hatat de l’acham ?
++ Par le sexe ou la toison
+- Par le nom
+- Par la taille des cornes
+Q Que ne fait-on pas aux offrandes, selon les Sages ?
++ Réduire leur temps pour les perdre
+- Les garder
+- Les compter
+
+# 76
+Q Le metsora douteux n’a pas d’autre solution. Que permet Rabbi Chimon ?
++ Un acham sous condition
+- De partir
+- De ne rien faire
+Q Qu’apporte-t-il aussi ?
++ De l’huile
+- Du vin
+- Du sel
+Q De quoi discute-t-on à propos des légumes de Chemita ?
++ De l’huile de terouma absorbée
+- De leur couleur
+- De leur taille
+
+# 77
+Q Quelles choses vont sur l’autel comme du bois, selon les Sages ?
++ Le levain et le miel
+- L’or
+- Le sel
+Q Du sang est mêlé à de l’eau. Quand reste-t-il valable ?
++ S’il a encore l’aspect du sang
+- Toujours
+- Jamais
+Q Quel animal est l’acham du metsora ?
++ Un agneau
+- Un taureau
+- Un pigeon
+
+# 78
+Q Deux espèces se mélangent. Que suit-on ?
++ Le goût
+- L’odeur
+- Le prix
+Q Et la même espèce ?
++ La majorité
+- Le goût
+- La couleur
+Q Pour couvrir le sang mêlé d’eau, que regarde-t-on ?
++ L’aspect final
+- Le poids
+- L’heure
+
+# 79
+Q Que mangeait Hillel ensemble ?
++ Le Pessa’h, la matsa et le maror
+- Du pain et du vin
+- Du miel et du lait
+Q Les mitsvot s’annulent-elles entre elles, selon Rabbi Elazar ?
++ Non
+- Oui
+- Le soir
+Q De quoi dépend l’annulation quand l’aspect compte ?
++ De ce qu’on voit
+- De ce qu’on dit
+- Du jour
+
+# 80
+Q Deux sangs mêlés : l’un demande quatre placements, l’autre un. Que dit Rabbi Yehochoua ?
++ Un
+- Quatre
+- Cinq
+Q Et Rabbi Eliézer ?
++ Quatre
+- Un
+- Aucun
+Q Pourquoi Rabbi Yehochoua préfère-t-il cela ?
++ Mieux vaut retrancher sans agir qu’ajouter par un acte
+- C’est plus rapide
+- Le sang manque
+
+# 81
+Q Les sangs offerts s’annulent-ils entre eux ?
++ Non
+- Oui
+- La moitié
+Q Combien de versets l’enseignent ?
++ Trois
+- Un
+- Dix
+Q Le sang de l’intérieur est mêlé à celui de l’extérieur. Que fait-on ?
++ Il n’y a pas de remède
+- On l’offre dehors
+- On le boit
+
+# 82
+Q Quel défaut le tsits répare-t-il ?
++ La touma
+- L’infirmité
+- Le vol
+Q La viande sort de sa limite. Que devient-elle ?
++ Interdite
+- Meilleure
+- Permise
+Q Une coupe du ’hatat est sortie dehors. Et l’autre ?
++ Elle reste valable
+- Elle est perdue
+- Elle est vendue
+
+# 83
+Q Que fait l’autel, selon Rabbi Yehochoua ?
++ Il sanctifie ce qui convient au feu
+- Il sanctifie tout
+- Il ne sanctifie rien
+Q Un sacrifice invalide est monté. Redescend-il, selon Rabbi Chimon ?
++ Non
+- Oui
+- La moitié
+Q Et les libations ?
++ Oui
+- Non
+- Jamais
+
+# 84
+Q Ce qui a passé la nuit et est monté sur l’autel :
++ N’en descend pas
+- Descend
+- Est mangé
+Q Un animal interdit pour une raison étrangère au service ?
++ Il descend
+- Il reste
+- Il est mangé
+Q L’invalidité est née dans la sainteté. Que dit Rabbi Chimon ?
++ On ne descend pas
+- On descend
+- On attend l’aube
+
+# 85
+Q Les os attachés à la chair de l’ola :
++ Montent avec elle
+- Sont jetés
+- Sont vendus
+Q Quel animal valide Rabbi Akiva s’il est monté ?
++ Celui qui a un petit défaut
+- Tout animal volé
+- Aucun
+Q Quand la meïla vaut-elle pour les graisses des offrandes légères ?
++ Après l’aspersion
+- Avant
+- Jamais
+
+# 86
+Q Quand la peau de l’ola est-elle au Cohen ?
++ Après l’aspersion
+- Avant l’abattage
+- Jamais
+Q Quand prélève-t-on les cendres à Yom Kippour ?
++ À minuit
+- À midi
+- Le soir suivant
+Q Un membre valable tombe de l’autel avant minuit. Que fait-on ?
++ On le remonte
+- On le jette
+- On le mange
+
+# 87
+Q Quelle heure change tout pour les membres ?
++ Minuit
+- Midi
+- Trois heures
+Q Que sanctifie, en plus de l’autel ?
++ La rampe
+- La porte de la ville
+- Le puits
+Q De quel espace discute-t-on ?
++ Celui au-dessus de l’autel
+- Celui sous la terre
+- Celui de la rue
+
+# 88
+Q Que font les habits du Cohen ?
++ Chacun expie une faute
+- Ils tiennent chaud seulement
+- Rien
+Q Répare-t-on un ustensile abîmé du Beit Hamikdach ?
++ Non
+- Oui
+- Oui, à l’or
+Q Comment sont tissés les habits des Cohanim ?
++ D’une seule pièce
+- En morceaux
+- Au crochet
+
+# 89
+Q Que fait-on d’abord ?
++ Ce qui est le plus fréquent
+- Ce qui est le plus rare
+- Ce qui est le plus cher
+Q Le tamid ou le moussaf ?
++ Le tamid d’abord
+- Le moussaf d’abord
+- Ensemble
+Q Quel sang passe d’abord ?
++ Celui du ’hatat
+- Celui de l’ola
+- Celui des oiseaux
+
+# 90
+Q Quel sacrifice du metsora passe d’abord ?
++ L’acham
+- Le ’hatat
+- L’ola
+Q Quel âge a l’agneau du nazir pour l’acham ?
++ Un an
+- Trois ans
+- Un jour
+Q Le plus saint passe aussi d’abord pour :
++ Le manger
+- Le vendre
+- Le perdre
+
+# 91
+Q Comment les Cohanim mangent-ils les offrandes ?
++ Comme ils veulent, à la manière des rois
+- Toujours bouillies
+- Toujours froides
+Q Peut-on donner de l’huile au Beit Hamikdach, selon Rabbi Tarfon ?
++ Oui
+- Non
+- Seulement un roi
+Q Où verse-t-on le vin donné, selon Chmouel ?
++ Sur le feu
+- Dans la rue
+- Dans un puits
+
+# 92
+Q Du sang de ’hatat tache un habit. Où le lave-t-on ?
++ Dans un lieu saint
+- Chez soi
+- À la rivière
+Q Et le sang d’un ’hatat d’oiseau ?
++ On n’est pas obligé de le laver
+- On brûle l’habit
+- On le lave deux fois
+Q Et celui d’un ’hatat invalide ?
++ Pas d’obligation
+- Obligation double
+- On jette l’habit
+
+# 93
+Q Quel sang oblige à laver ?
++ Celui reçu dans un ustensile saint
+- Celui tombé par terre
+- Celui de l’ola
+Q Du sang tombe sur la peau encore attachée à la bête. Que fait-on ?
++ On ne la lave pas
+- On la lave
+- On la vend
+Q Selon Rabbi Elazar, quand lave-t-on la peau écorchée ?
++ Quand elle est devenue un objet
+- Tout de suite
+- Jamais
+
+# 94
+Q Que lave-t-on ?
++ Seulement l’endroit taché
+- Tout l’habit
+- Toute la pièce
+Q Que fait-on d’un pot de terre qui a cuit le ’hatat ?
++ On le brise
+- On le peint
+- On le prête
+Q Et d’un ustensile dur taché ?
++ On le gratte
+- On le coud
+- On le cache
+
+# 95
+Q Que fait-on d’un pot de terre de ’hamets avant Pessa’h ?
++ On le brise
+- On le rince
+- On l’utilise
+Q Comment nettoie-t-on un four gras ?
++ En le chauffant à blanc
+- À l’eau froide
+- Avec un balai
+Q La robe tachée du Cohen Gadol sort et devient temé’a. Que fait-on ?
++ On la rentre petit à petit
+- On la déchire
+- On la brûle
+
+# 96
+Q En quoi est le four du Beit Hamikdach ?
++ En métal
+- En terre
+- En bois
+Q Y a-t-il des fours de potier à Jérusalem ?
++ Non
+- Oui
+- Un seul
+Q On n’a cuit que dans une partie du pot. Que récure-t-on ?
++ Tout le pot
+- Cette partie
+- Rien
+
+# 97
+Q Une viande prend le goût d’une plus sainte. Que devient-elle ?
++ Aussi stricte qu’elle
+- Plus légère
+- Ordinaire
+Q Avec quelle eau récure-t-on, selon les Sages ?
++ L’eau chaude
+- L’eau froide
+- L’eau de mer
+Q Une mitsva repousse-t-elle un interdit du Beit Hamikdach ?
++ Non
+- Oui
+- Toujours
+
+# 98
+Q Quand offre-t-on, selon Rabbi Akiva ?
++ Le jour, de la main droite
+- La nuit
+- De la main gauche
+Q Qui reçoit une part ce jour-là ?
++ Le Cohen apte au service
+- Tout le monde
+- Le tevoul yom
+Q Une tache ne me gêne pas. Empêche-t-elle l’immersion ?
++ Non
+- Oui
+- Elle double le temps
+
+# 99
+Q Le Cohen infirme reçoit-il une part ?
++ Oui
+- Non
+- La moitié
+Q L’onen mange-t-il son Pessa’h le soir ?
++ Oui
+- Non
+- Seulement froid
+Q Un enfant Cohen :
++ Peut manger, sans recevoir de part
+- Reçoit double part
+- Ne mange rien
+
+# 100
+Q Un nazir trouve un mort que personne n’enterre. Que fait-il ?
++ Il s’en occupe
+- Il s’éloigne
+- Il attend
+Q Un Cohen perd un proche. Que fait-il ?
++ Il se rend tamé pour lui
+- Il l’évite
+- Il part en voyage
+Q Jusqu’à quand est-on onen, selon Rabbi Yehouda HaNassi ?
++ L’enterrement
+- Un an
+- Trente jours
+
+# 101
+Q Que fit Moché quand Aharon lui répondit ?
++ Il reconnut avoir oublié
+- Il se fâcha
+- Il partit
+Q Que ne mange pas un onen ?
++ Les offrandes
+- Le pain
+- Les fruits
+Q Quand Pin’has devint-il Cohen ?
++ Après l’affaire de Zimri
+- À sa naissance
+- En Égypte
+
+# 102
+Q Comment parle-t-on à un roi ?
++ Avec respect
+- En criant
+- On l’ignore
+Q Combien de jours Moché fut-il Cohen, selon les Sages ?
++ Sept
+- Quarante
+- Un
+Q Que faut-il pour avoir une part ?
++ Pouvoir la manger
+- Être riche
+- Être âgé
+
+# 103
+Q À qui est la peau de l’ola ?
++ Aux Cohanim
+- Au propriétaire
+- Au feu
+Q Et la peau d’un chelamim ?
++ Au propriétaire
+- Aux Cohanim
+- Au roi
+Q L’offrande est invalidée avant l’écorchement. Que fait-on de la peau ?
++ On la brûle avec elle
+- On la vend
+- On la donne
+
+# 104
+Q Un bekhor est trouvé tereifa. Que fait-on, selon les Sages ?
++ On l’enterre
+- On le mange
+- On l’offre
+Q Qui devient tamé avec les taureaux brûlés ?
++ Celui qui les brûle
+- Celui qui regarde
+- Tout le peuple
+Q Où brûle-t-on ceux qui sont invalides ?
++ Dans la bira
+- Au marché
+- En mer
+
+# 105
+Q Le bouc vivant envoyé au désert rend-il tamés les aliments, selon les Sages ?
++ Non
+- Oui
+- Seulement les fruits
+Q Où brûle-t-on les taureaux ?
++ Hors des trois camps
+- Sur l’autel
+- Dans le Heikhal
+Q Quand les porteurs deviennent-ils teméïm ?
++ Dès la sortie du premier camp
+- Le lendemain
+- Jamais
+
+# 106
+Q On abat et on offre dehors. Combien de fautes ?
++ Deux
+- Une
+- Aucune
+Q De quel côté de Jérusalem brûle-t-on, selon les Sages ?
++ Au nord
+- Au sud
+- À l’ouest
+Q Tire-t-on un interdit d’un simple raisonnement ?
++ Non
+- Oui
+- Toujours
+
+# 107
+Q Peut-on offrir aujourd’hui hors du Beit Hamikdach, selon Rabbi Yo’hanan ?
++ Non, on est coupable
+- Oui
+- Seulement un oiseau
+Q Que désigne « dans le camp » ?
++ Un lieu où l’on n’offre rien
+- L’autel
+- Le Heikhal
+Q On prélève seulement la poignée dehors. Est-on coupable ?
++ Non
+- Oui
+- Deux fois
+
+# 108
+Q Deux hommes offrent ensemble dehors. Qui est coupable ?
++ Les deux
+- Personne
+- Le premier
+Q Et s’ils abattent ensemble ?
++ Ils ne sont pas coupables
+- Tous deux coupables
+- L’aîné seulement
+Q Que faut-il pour être coupable, selon Rabbi Yossi ?
++ Un autel
+- Une pierre
+- Un livre
+
+# 109
+Q Quelle quantité rend coupable dehors, selon les Sages ?
++ Une olive
+- Le tout
+- Un œuf
+Q Et selon Rabbi Eliézer ?
++ Le tout seulement
+- Une olive
+- Une miette
+Q Qu’est-ce qui rend aussi coupable ?
++ L’encens offert dehors
+- L’eau bue dehors
+- Le pain mangé dehors
+
+# 110
+Q Combien d’aspersions dehors rendent coupable ?
++ Une seule
+- Quatre
+- Sept
+Q Quelle eau de Souccot rend coupable, selon Rabbi Elazar ?
++ Celle de la libation
+- Celle de la pluie
+- Celle du puits
+Q La poignée est remise dans la min’ha. Est-elle annulée ?
++ Non
+- Oui
+- La moitié
+
+# 111
+Q Quand les libations commencent-elles, selon Rabbi Yichmaël ?
++ À l’entrée dans le pays
+- En Égypte
+- Au Second Beit Hamikdach
+Q Et selon Rabbi Akiva ?
++ Déjà dans le désert
+- Jamais
+- À Babel
+Q Le sang est dans deux coupes, une a servi dedans. Que dit-on de l’autre ?
++ Elle ne sert plus
+- Elle sert dehors
+- Elle est bue
+
+# 112
+Q Où les bamot furent-elles interdites pour toujours ?
++ À Jérusalem
+- À Guilgal
+- À Nov
+Q Et avant le Sanctuaire ?
++ Permises
+- Interdites
+- Inconnues
+Q Un ’hatat perdu, remplacé, puis retrouvé :
++ Ne peut plus être offert
+- Est offert
+- Devient une toda
+
+# 113
+Q De quoi discutent Reich Lakich et Rabbi Yo’hanan ?
++ Si le déluge toucha Erets Israël
+- De la taille de l’arche
+- Du nom de Noa’h
+Q Où prépare-t-on la Para Adouma ?
++ Dans un lieu vérifié, hors de Jérusalem
+- Dans une maison
+- Au marché
+Q Quelles règles valent même sur une petite bama ?
++ Piggoul, notar et touma
+- Aucune
+- Toutes sans exception
+
+# 114
+Q Où offrait-on le Pessa’h ?
++ Sur le grand autel
+- Chez soi
+- Sur toute colline
+Q Un animal consacré trop jeune, offert dehors. Que dit Rabbi Chimon ?
++ Interdit, sans karet
+- Permis
+- Karet
+Q Qui dit que des offrandes légères appartiennent au propriétaire ?
++ Rabbi Yossi HaGuelili
+- Pharaon
+- Hillel
+
+# 115
+Q Quels animaux offrait-on avant le Sanctuaire ?
++ Tous les animaux tehorim
+- Tous les animaux
+- Les oiseaux seulement
+Q Pour quel acte est-on coupable dehors ?
++ Celui qui termine un service
+- Tout petit geste
+- Aucun
+Q De qui parle ce daf ?
++ Nadav et Avihou
+- Kaïn et Hével
+- David et Goliath
+
+# 116
+Q Qu’est-ce que Yitro entendit ?
++ La guerre d’Amalek ou le don de la Torah
+- Une chanson
+- La chute de Rome
+Q Un non-Juif peut-il offrir sur une bama ?
++ Oui
+- Non
+- Seulement du vin
+Q Un Juif peut-il l’aider ?
++ Non
+- Oui
+- Oui, un peu
+
+# 117
+Q Combien de camps y avait-il à Chilo, selon Rava ?
++ Trois
+- Un
+- Douze
+Q Qu’offrait-on sur les bamot, selon les Sages ?
++ Des olot et des chelamim
+- Des min’hot seulement
+- Rien
+Q Lequel n’y servait plus de refuge ?
++ Le camp des Léviim
+- Le camp d’Israël
+- Tous
+
+# 118
+Q Combien d’années la Tente resta-t-elle à Chilo ?
++ 369
+- 14
+- 40
+Q Et à Guilgal ?
++ Quatorze
+- Cent
+- Une
+Q Jusqu’où mangeait-on les offrandes légères à Chilo ?
++ Partout d’où l’on voyait la ville
+- Sur l’autel
+- Dans la Tente
+
+# 119
+Q Que désignent « le repos et l’héritage » ?
++ Chilo et Jérusalem
+- L’Égypte et Babel
+- Deux rois
+Q Combien d’années durèrent Nov et Guivon ?
++ Cinquante-sept
+- Trois
+- Mille
+Q Y mangeait-on le Maasser Chéni, selon Rabbi Yehouda ?
++ Oui
+- Non
+- Jamais
+
+# 120
+Q Que fait-on de l’ola d’une bama, selon Rabbi Yo’hanan ?
++ On l’écorche et on la découpe
+- On la laisse entière
+- On la mange
+Q Avec quel roi discute-t-on de l’abattage de nuit ?
++ Chaoul
+- Chelomo
+- A’hav
+Q Le piggoul vaut-il aussi sur une bama ?
++ Oui
+- Non
+- Un jour sur deux
