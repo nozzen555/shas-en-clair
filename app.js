@@ -1,5 +1,6 @@
 (function(){
 "use strict";
+/* C.casher : application Android sans Internet (outils/android) : aucun bouton qui ouvre ou envoie quelque chose au dehors */
 var C=window.CONFIG||{},META=window.META||[],SC=window.SC=window.SC||{};
 var main=document.getElementById("contenu"),prog=document.getElementById("prog"),root=document.documentElement;
 var $=function(s){return document.querySelector(s)};
@@ -155,7 +156,7 @@ function viewHome(){
   var find='<a class="hfind" href="#recherche"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Chercher un daf, un sujet, un Sage</a>';
   setMain((neuf?'<section class="hero"><div class="heroin"><span class="eyebrow">Talmud de Babylone</span><h1>Le Talmud, daf par daf, en quelques minutes.</h1><p>Chaque daf est expliqué en français simple, dans l’ordre de la Guemara. Tu n’as besoin d’aucune connaissance pour commencer, et tout est gratuit.</p><div class="jours">'+debCard()+jourCard()+"</div></div></section>":etudieBox()+homeBtns()+'<div class="jours">'+jourCard()+debCard()+"</div>")+find+
   '<h2 class="hall">Les '+META.length+' traités</h2><p class="fsub">'+tot.toLocaleString("fr-FR")+" dapim, environ "+Math.round(w/tot/WPM)+" minutes chacun."+(rd?" Tu en as étudié "+rd+".":"")+"</p>"+sbar+secs+
-  '<div class="callout"><h2 style="margin-top:.6em">Garde l’appli sous la main</h2><p>Installe Shas en Clair sur ton téléphone et lis même sans connexion. C’est gratuit et sans compte.</p><a class="btn alt" href="#telecharger">Installer</a></div>');
+  (C.casher?"":'<div class="callout"><h2 style="margin-top:.6em">Garde l’appli sous la main</h2><p>Installe Shas en Clair sur ton téléphone et lis même sans connexion. C’est gratuit et sans compte.</p><a class="btn alt" href="#telecharger">Installer</a></div>'));
   jourFill();
   main.querySelectorAll("[data-sd]").forEach(function(x){x.onclick=function(e){e.preventDefault();var t=document.getElementById(x.dataset.sd);if(t){t.open=true;t.scrollIntoView({behavior:"smooth",block:"start"})}}});
 }
@@ -204,14 +205,14 @@ function viewDaf(m,n){
       "<article>"+body+'<section class="quiz" id="quiz" hidden></section>'+keep+hal+gl+"</article>"+
       '<div class="rate"><span>Ma compréhension :</span>'+starRow(m.slug+"-"+n)+'<span id="etst" class="etst" role="status">'+studied(m.slug+"-"+n)+'</span></div>'+
       '<div class="pager">'+prev+next+'</div>'+
-      '<div class="actions dafact"><button class="btn alt" id="bShare" type="button">Partager ce daf</button><button class="btn alt lis" type="button" data-lis="1">🔊 Écouter la synthèse</button>'+(C.pwa?'<button class="btn alt" id="bPrint" type="button">Imprimer ou PDF</button>':"")+'<button class="btn alt" id="bFix" type="button">Proposer une correction</button><a class="btn alt" href="'+sefUrl(m.slug,n)+'" target="_blank" rel="noopener">Texte de la Guemara ↗</a></div>'+
+      '<div class="actions dafact">'+(C.casher?"":'<button class="btn alt" id="bShare" type="button">Partager ce daf</button><button class="btn alt lis" type="button" data-lis="1">🔊 Écouter la synthèse</button>'+(C.pwa?'<button class="btn alt" id="bPrint" type="button">Imprimer ou PDF</button>':"")+'<button class="btn alt" id="bFix" type="button">Proposer une correction</button><a class="btn alt" href="'+sefUrl(m.slug,n)+'" target="_blank" rel="noopener">Texte de la Guemara ↗</a>')+'</div>'+
       '<p class="jesuis"><a href="#jesuis-'+m.slug+"-"+n+'">J’en suis à ce daf : marquer tous les dapim d’avant comme étudiés</a></p>'+
       '<div class="aiask" id="aiask" hidden><h2>Une question sur ce daf ?</h2><p>Pose ta question ou sélectionne un passage du texte : l’IA te l’explique plus simplement, avec des exemples.</p><div class="airow"><input id="aiq" type="text" aria-label="Ta question" placeholder="Ex. : pourquoi Rabbi Akiva dit cela ?"><button class="btn" id="aigo" type="button">Demander</button></div></div><section class="daffull" id="daffull" hidden></section><section class="qa" id="qa" hidden></section>'+
       '<p class="note">Synthèse de la Guemara pour la lecture. Elle ne remplace pas le texte original, ni un rav pour la halakha pratique.</p><button id="bMk" class="mkb" type="button">🔖</button>');
     main.querySelectorAll("[data-go]").forEach(function(a){a.onclick=function(e){e.preventDefault();var t=document.getElementById(a.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})}});
     if(DEB)DEB.terms([$(".plan"),$("article")],d.gloss);
     $("#bMk").onclick=mkButton;
-    $("#bFix").onclick=function(){fixModal(m,n)};
+    if($("#bFix"))$("#bFix").onclick=function(){fixModal(m,n)};
     aiSetup(m,n,d);
     lisSetup(m,n,d);
     posSetup(m.slug+"-"+n);
@@ -219,7 +220,7 @@ function viewDaf(m,n){
     corNote(m,n);
     quizSetup(m,n);
     if($("#bPrint"))$("#bPrint").onclick=function(){var g=main.querySelector("details.gl");if(g)g.open=true;window.print()};
-    $("#bShare").onclick=function(){share(m.name+" "+n+" : "+secTitles(d)[0],siteUrl()+"daf/"+m.slug+"/"+n+".html",this)};
+    if($("#bShare"))$("#bShare").onclick=function(){share(m.name+" "+n+" : "+secTitles(d)[0],siteUrl()+"daf/"+m.slug+"/"+n+".html",this)};
   }).catch(function(){setMain('<p>Impossible de charger ce traité. Vérifie ta connexion puis <a href="">réessaie</a>.</p>')});
 }
 /* partage : l'adresse envoyée est celle de la page publique du daf, qui donne l'aperçu dans WhatsApp */
@@ -281,6 +282,7 @@ function hzList(){var out=[];for(var k in read)if(read[k]){var mt=/^([a-z-]+?)-(
 function hzDue(){var end=startOfToday()+864e5;return hzList().filter(function(x){return x.due<end})}
 
 function aiSetup(m,n,d){
+  if(C.casher)return;
   var zone=$("#daffull");
   caps().then(function(){
     main.querySelectorAll(".aib").forEach(function(b){b.hidden=false;b.onclick=function(){aiChoice(m,n,d,+b.dataset.ai)}});
@@ -578,7 +580,8 @@ function viewShare(){
   setMain('<div class="page"><h1>Partager l’application</h1><p>Fais découvrir Shas en Clair à quelqu’un qui veut étudier la Guemara en français. C’est gratuit et sans compte.</p><p><button class="btn" id="bSh" type="button">Partager le lien</button></p><input class="sbox" id="cpy" readonly aria-label="Adresse du site" value="'+esc(u)+'"><p>Pour envoyer un daf précis, ouvre-le et touche « Partager ce daf » : son sujet s’affichera dans le message.</p></div>');
   $("#bSh").onclick=function(){share("Le Talmud daf par daf, expliqué en français en quelques minutes :",u,this)};
 }
-var MORE=[["debute","Je débute","La Guemara en 3 minutes, puis 5 dapim faciles"],["jour","Daf du jour","Le Daf Yomi d’aujourd’hui"],["etudie","Déjà étudié","Les dapim ouverts, étudiés et tes marque-pages"],["hazara","Hazara","Réviser les dapim que tu as étudiés"],["passages","Mes passages","Ce que tu as gardé, classé par catégories"],["telecharger","Installer et télécharger","Sur le téléphone, et sans connexion"],["transfert","Changer d’appareil","Emporter tes dapim étudiés, marque-pages et passages"],["partager","Partager l’application",""],["avis","Donner ton avis",""],["corrections","Corrections","Ce qui a changé grâce aux lecteurs"],["apropos","À propos et fiabilité",""]];
+var DEHORS=/^(telecharger|transfert|partager|avis|don)$/;
+var MORE=[["debute","Je débute","La Guemara en 3 minutes, puis 5 dapim faciles"],["jour","Daf du jour","Le Daf Yomi d’aujourd’hui"],["etudie","Déjà étudié","Les dapim ouverts, étudiés et tes marque-pages"],["hazara","Hazara","Réviser les dapim que tu as étudiés"],["passages","Mes passages","Ce que tu as gardé, classé par catégories"],["telecharger","Installer et télécharger","Sur le téléphone, et sans connexion"],["transfert","Changer d’appareil","Emporter tes dapim étudiés, marque-pages et passages"],["partager","Partager l’application",""],["avis","Donner ton avis",""],["corrections","Corrections","Ce qui a changé grâce aux lecteurs"],["apropos","À propos et fiabilité",""]].filter(function(x){return !C.casher||!DEHORS.test(x[0])});
 /* emporter ses données : transfert.js */
 function viewTransfert(){
   navOn("transfert");setTc("");document.title="Changer d’appareil · Shas en Clair";prog.style.width="0";
@@ -624,7 +627,7 @@ function viewDonate(){
 function viewAbout(){
   navOn("");document.title="À propos · Shas en Clair";prog.style.width="0";
   setMain('<div class="page"><h1>À propos et fiabilité</h1><p>Chaque daf est résumé dans l’ordre de la Guemara : on y trouve le contexte, la question, les avis attribués à leur auteur, les objections, les réponses et la conclusion, en distinguant ce qui est établi de ce qui reste non tranché. Les termes techniques sont expliqués dans le texte.</p>'+
-  '<h2>Sources et corrections</h2><p>Les résumés sont écrits à partir du texte de la Guemara (édition Steinsaltz, Sefaria). Une erreur d’attribution ou d’interprétation reste possible : si tu en vois une, sélectionne le passage puis touche « Corriger ce passage ». <a href="#corrections">Voir les corrections déjà faites</a>.</p>'+
+  '<h2>Sources et corrections</h2><p>Les résumés sont écrits à partir du texte de la Guemara (édition Steinsaltz, Sefaria). Une erreur d’attribution ou d’interprétation reste possible.'+(C.casher?"":" Si tu en vois une, sélectionne le passage puis touche « Corriger ce passage ».")+' <a href="#corrections">Voir les corrections déjà faites</a>.</p>'+
   '<h2>Ce qui a été vérifié</h2><p>Les textes ont été écrits et contrôlés avec l’aide d’une intelligence artificielle, à partir de la Guemara. Les halakhot ont été comparées au texte hébreu du Choul’han Aroukh. Cela ne remplace pas la relecture d’un rav.</p>'+
   '<p class="note" style="margin-left:0">Ces résumés servent à étudier et à comprendre. Pour une décision de halakha pratique, consulte un rav.</p></div>');
 }
@@ -689,7 +692,7 @@ function viewPassages(){
     '<div class="pkf"><span class="chips">'+(p.cats||[]).map(function(c){return '<span class="chip">'+esc(c)+"</span>"}).join("")+'</span><span class="pkact"><button type="button" class="btn alt" data-pe="'+p.id+'">Classer / note</button><a class="btn alt" href="#'+p.slug+"-"+p.n+'" data-po="'+p.id+'">Ouvrir le daf</a></span></div></section>'}).join("");
   var mg='<details class="hzset pkman"><summary>Gérer mes catégories</summary><ul class="pkcl">'+pcats.map(function(c,i){return '<li><input type="text" maxlength="40" value="'+esc(c)+'" data-pr="'+i+'"><button type="button" class="ic" data-pu="'+i+'" aria-label="Monter">↑</button><button type="button" class="ic" data-px="'+i+'" aria-label="Supprimer">✕</button></li>'}).join("")+
     '</ul><div class="airow"><input id="pknc2" type="text" maxlength="40" placeholder="Nouvelle catégorie"><button class="btn alt" id="pkadd2" type="button">Ajouter</button></div>'+
-    '<p class="fsub">Tes passages restent sur cet appareil. Pour les transférer (par exemple de l’ordinateur au téléphone), exporte-les puis importe le fichier sur l’autre appareil.</p><div class="mrow" style="justify-content:flex-start"><button class="btn alt" id="pkexp" type="button">Exporter</button><button class="btn alt" id="pkimp" type="button">Importer</button><input type="file" id="pkfile" accept=".json,application/json" hidden></div></details>';
+    (C.casher?'<p class="fsub">Tes passages restent sur cet appareil.</p></details>':'<p class="fsub">Tes passages restent sur cet appareil. Pour les transférer (par exemple de l’ordinateur au téléphone), exporte-les puis importe le fichier sur l’autre appareil.</p><div class="mrow" style="justify-content:flex-start"><button class="btn alt" id="pkexp" type="button">Exporter</button><button class="btn alt" id="pkimp" type="button">Importer</button><input type="file" id="pkfile" accept=".json,application/json" hidden></div></details>');
   setMain('<div class="hzwrap"><h1>Mes passages</h1><p class="fsub">Les passages de la Guemara que tu as gardés, classés par catégories. Pour en garder un, touche « ☆ Garder » à la fin d’une partie, ou sélectionne quelques lignes du texte.</p>'+
     (pks.length?'<input class="sbox" id="pkq" type="search" placeholder="Chercher dans mes passages" value="'+esc(q)+'"><div class="chips pktabs">'+tabs+"</div>":"")+
     '<div id="pkl">'+(cards||(pks.length?"<p>Aucun passage ici.</p>":'<p>Tu n’as encore gardé aucun passage. Ouvre un daf et touche « ☆ Garder » à la fin d’une partie.</p>'))+"</div>"+mg+"</div>");
@@ -708,6 +711,7 @@ function viewPassages(){
     pcats.splice(i,1);pks.forEach(function(p){if(p.cats)p.cats=p.cats.filter(function(x){return x!==c})});pkSave();reopen()}});
   var add=function(){var v=$("#pknc2").value.trim().slice(0,40);if(v&&pcats.indexOf(v)<0){pcats.push(v);pkSave()}reopen()};
   $("#pkadd2").onclick=add;$("#pknc2").onkeydown=function(e){if(e.key==="Enter")add()};
+  if(!$("#pkexp"))return;
   $("#pkexp").onclick=function(){var j=JSON.stringify({app:"shas-en-clair",v:1,cats:pcats,passages:pks},null,1);
     try{var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([j],{type:"application/json"}));a.download="mes-passages-shas-en-clair.json";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000)}
     catch(e){modal("<h3>Exporter</h3><p>Copie ce texte et garde-le dans un fichier.</p><textarea id='cpy' readonly rows='8' style='width:100%;font-size:12px'>"+esc(j)+"</textarea><div class='mrow'><button class='btn' id='mx' type='button'>Fermer</button></div>");$("#mx").onclick=closeModal}};
@@ -785,7 +789,7 @@ function corOpen(m,n,sel){
 function fixModal(m,n){corOpen(m,n,null)}
 function corPick(ctx,t,range,top,left){var b=$("#cosel");
   if(!b){b=document.createElement("button");b.id="cosel";b.type="button";b.className="aisel cosel";b.textContent="✎ Corriger ce passage";b.hidden=true;b.onmousedown=function(e){e.preventDefault()};document.body.appendChild(b)}
-  if(!ctx){b.hidden=true;return}
+  if(!ctx||C.casher){b.hidden=true;return}
   var it=corItem(range.startContainer);b.hidden=false;b.style.top=top+"px";b.style.left=left+"px";
   b.onclick=function(){b.hidden=true;["#pksel","#aisel"].forEach(function(s){var x=$(s);if(x)x.hidden=true});corOpen(ctx.m,ctx.n,{t:t,item:it.indexOf(t.slice(0,40))>=0?it:""})}}
 window.addEventListener("hashchange",function(){corPick(null)});
@@ -793,7 +797,7 @@ function viewCorr(){
   navOn("");document.title="Corrections · Shas en Clair";prog.style.width="0";setTc("");setMain('<p class="loading">Chargement…</p>');
   corLoad().then(function(){if(location.hash.toLowerCase()!=="#corrections")return;
     var l=corList().filter(function(c){return pk(c.k)}).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
-    setMain('<div class="page"><h1>Corrections</h1><p>Tu vois une erreur ou une phrase confuse ? Sélectionne-la dans le daf, touche « ✎ Corriger ce passage » et dis ce qui ne va pas.</p><ul class="cohow"><li>La remarque est comparée au texte de la Guemara et à Rachi.</li><li>Une remarque ne change jamais le texte directement : elle est relue à part, et la source qui la confirme est notée ici.</li><li>Les halakhot ne sont corrigées qu’avec l’accord du responsable du site.</li><li>L’ancien texte est conservé, et une correction peut être annulée.</li></ul>'+
+    setMain('<div class="page"><h1>Corrections</h1>'+(C.casher?"":'<p>Tu vois une erreur ou une phrase confuse ? Sélectionne-la dans le daf, touche « ✎ Corriger ce passage » et dis ce qui ne va pas.</p>')+' <ul class="cohow"><li>La remarque est comparée au texte de la Guemara et à Rachi.</li><li>Une remarque ne change jamais le texte directement : elle est relue à part, et la source qui la confirme est notée ici.</li><li>Les halakhot ne sont corrigées qu’avec l’accord du responsable du site.</li><li>L’ancien texte est conservé, et une correction peut être annulée.</li></ul>'+
       (l.length?"<h2>Ce qui a changé ("+l.length+")</h2>"+l.map(function(c){var x=pk(c.k);return '<div class="coh'+(corOn(c)?"":" off")+'"><p class="cohd"><a href="#'+c.k+'">'+esc(x.m.name)+" "+x.n+"</a> · "+new Date(c.ts||0).toLocaleDateString("fr-FR")+(corOn(c)?"":" · <b>annulée</b>"+(c.motif?" ("+esc(c.motif)+")":""))+'</p><p class="coav"><b>Avant :</b> '+pkSan(c.avant)+'</p><p class="coap"><b>Après :</b> '+pkSan(c.apres)+"</p><p><b>Pourquoi :</b> "+esc(c.pourquoi||"")+"</p>"+(c.source?'<p class="cosrc">'+esc(c.source.ref||"")+" : « "+esc(c.source.citation||"")+" »</p>":"")+"</div>"}).join(""):"<p>Aucune correction pour l’instant.</p>")+"</div>")})}
 
 /* <<< corrections */
@@ -802,6 +806,7 @@ function route(){
   if(!hsh||hsh==="accueil")return viewHome();
   if(hsh==="debute")return viewDebute();
   if(hsh==="jour"){var jr=jourInfo();if(!jr||jr.y.absent)return viewHome();history.replaceState(null,"","#"+jr.k);return route()}
+  if(C.casher&&DEHORS.test(hsh))return viewMore();
   if(hsh==="recherche")return viewSearch();
   if(hsh==="telecharger")return viewDownload();
   if(hsh==="don")return C.donateUrl?viewDonate():viewHome();

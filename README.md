@@ -9,3 +9,4 @@ Le Talmud de Babylone daf par daf, résumé en français. Application web instal
 - `outils/questions/<traité>.txt` : questions de fin de daf (`#` daf, `Q` question, `+` bonne réponse, `-` mauvaise, `=` explication).
 - À chaque version : augmenter les `?v=` de `index.html` et les mêmes numéros dans `sw.js`.
 - `transfert.js`, `demenage.html`, `adresse.json` : garder les données des lecteurs quand le site change d’adresse. Changer d’adresse : `python3 outils/domaine.py nom.com` (lire l’en-tête du fichier).
+- `outils/android/` : application Android sans Internet pour téléphones casher (`construire.py`, mode d'emploi en tête du fichier). `casher:true` y retire de `app.js` tout ce qui ouvre ou envoie quelque chose au dehors. La clé de signature reste hors du dépôt.

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aucune permission, surtout pas INTERNET : l'appli ne peut rien ouvrir ni rien envoyer. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="fr.shasenclair.app">
+  <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="34"/>
+  <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+  <application android:label="Shas en Clair" android:icon="@mipmap/icone" android:theme="@style/Theme" android:allowBackup="true" android:supportsRtl="false">
+    <activity android:name=".Accueil" android:exported="true" android:launchMode="singleTask"
+      android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|fontScale"
+      android:windowSoftInputMode="adjustResize">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>
