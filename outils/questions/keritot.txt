@@ -361,3 +361,17 @@ Q Je deviens pauvre après avoir mis de l’argent de côté. Que fais-je ?
 + J’en utilise une partie
 - Je donne tout
 - J’arrête
+
+# 28
+Q Qui honore-t-on d’abord, le père ou la mère ?
++ Le père
+- Le voisin
+- Le plus jeune
+Q Et entre le père et le maître ?
++ Le maître
+- Le père
+- Aucun
+Q Que font les sages de la Torah ?
++ Ils augmentent la paix dans le monde
+- Ils gardent les portes
+- Ils comptent les bêtes
