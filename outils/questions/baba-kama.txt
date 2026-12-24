@@ -1113,10 +1113,10 @@ Q On est perdu dans une vigne. Que peut-on faire ?
 + Couper des branches pour en sortir
 - Attendre la nuit
 - Tout brûler
-Q Qu’est-ce qu’un met mitsva acquiert ?
-+ L’endroit où il est trouvé
-- Une maison
-- Rien
+Q On trouve dans un champ un mort abandonné. Où l’enterre-t-on ?
++ Sur place
+- À Jérusalem
+- Dans sa ville
 
 # 82
 Q Qui institua la lecture de la Torah le lundi et le jeudi ?
