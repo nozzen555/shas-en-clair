@@ -37,4 +37,4 @@ function merge(r){
   var p=get("pks")||[],ids={};p.forEach(function(x){ids[x.id]=1});if(r.pks.length)set("pks",p.concat(r.pks.filter(function(x){return !ids[x.id]})).sort(function(a,b){return (b.ts||0)-(a.ts||0)}));
   if(r.pcats.length){var c=get("pcats")||[];set("pcats",c.concat(r.pcats.filter(function(x){return c.indexOf(x)<0})))}
   ["last","ivl","fs","theme","sujets"].forEach(function(k){if(k in r&&get(k)==null)set(k,r[k])})}
-return {pack:pack,lire:function(s){return unpack(s).then(propre)},merge:merge,vide:vide}})();
+return {propre:propre,pack:pack,lire:function(s){return unpack(s).then(propre)},merge:merge,vide:vide}})();

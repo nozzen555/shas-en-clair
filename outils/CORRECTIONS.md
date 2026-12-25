@@ -4,6 +4,7 @@ Un lecteur sélectionne un passage, touche « ✎ Corriger ce passage » et écr
 La remarque arrive dans une file ; **rien ne change sur le site à ce stade**.
 
 - File publique : tickets GitHub ouverts dont le titre commence par `[Correction]`.
+- File des lecteurs connectés : `python3 -I outils/corrections.py remarques` (si les comptes sont ouverts).
 - File de Nathan : collection `corr` de la base de l'artefact « Shas en Clair » (`etat: "recue"`).
 
 ## Ce qui protège le texte
@@ -47,6 +48,9 @@ La remarque arrive dans une file ; **rien ne change sur le site à ce stade**.
    ne pas contourner ses règles.
 6. Halakha (`endroit: "hal"`) : vérifier dans le Choul'han Aroukh en hébreu, puis demander à Nathan.
    Le champ `accord_nathan` renvoie à son message.
+   Remarque d'un lecteur connecté : mettre `"origine": "remarque <id>"` et `"par": "<uid>"` (donnés par `remarques`),
+   pour qu'elle compte dans son classement. Si le texte ne change pas : `corrections.py ecarter <id>`,
+   puis publier aussi `data/remarques-vues.json` ; le lecteur voit « Relue, pas de changement ».
 7. Publier `data/corrections.js` seul : le même fichier sur `main`, `gh-pages` et l'artefact.
    Répondre au ticket en une phrase et le fermer.
 

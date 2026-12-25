@@ -1,0 +1,99 @@
+rules_version = '2';
+// Shas en Clair : qui peut lire et écrire quoi. À coller dans Firebase > Firestore Database > Règles.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function moi(uid) { return request.auth != null && request.auth.uid == uid; }
+    function confirme() { return request.auth.token.email_verified == true; }
+    function compte(uid) { return /databases/$(db)/documents/comptes/$(uid); }
+
+    // lower() ne traite pas les capitales accentuées
+    function minuscules(s) {
+      return s.lower().replace('À', 'à').replace('Â', 'â').replace('Ä', 'ä').replace('Ç', 'ç').replace('É', 'é').replace('È', 'è').replace('Ê', 'ê').replace('Ë', 'ë').replace('Î', 'î').replace('Ï', 'ï').replace('Ô', 'ô').replace('Ö', 'ö').replace('Ù', 'ù').replace('Û', 'û').replace('Ü', 'ü');
+    }
+
+    // Le compte : pseudo, présence au classement, nombre de remarques envoyées. Privé.
+    match /comptes/{uid} {
+      function apres() { return request.resource.data; }
+      function forme() {
+        return apres().keys().hasOnly(['pseudo', 'cle', 'v', 'p', 'dc', 'dt'])
+          && apres().keys().hasAll(['pseudo', 'cle', 'v', 'p'])
+          && apres().pseudo is string
+          && apres().pseudo.matches("^[A-Za-z0-9ÀÂÄÇÉÈÊËÎÏÔÖÙÛÜà-öø-ÿא-ת][A-Za-z0-9ÀÂÄÇÉÈÊËÎÏÔÖÙÛÜà-öø-ÿא-ת _.'-]{1,18}[A-Za-z0-9ÀÂÄÇÉÈÊËÎÏÔÖÙÛÜà-öø-ÿא-ת]$")
+          && apres().cle == minuscules(apres().pseudo)
+          && !(apres().cle in ['admin', 'administrateur', 'shas en clair', 'moderateur', 'modérateur', 'google', 'claude'])
+          && getAfter(/databases/$(db)/documents/pseudos/$(apres().cle)).data.uid == uid
+          && apres().v is bool
+          && (apres().v == false || confirme());
+      }
+      function memeCompteur() {
+        return apres().p == resource.data.p
+          && apres().get('dc', '') == resource.data.get('dc', '')
+          && apres().get('dt', null) == resource.data.get('dt', null);
+      }
+      // une remarque de plus : le compteur avance d'un seul pas, avec la remarque elle-même, et pas plus d'une toutes les 30 secondes
+      function uneRemarque() {
+        return apres().p == resource.data.p + 1
+          && apres().dt == request.time
+          && (!('dt' in resource.data) || resource.data.dt + duration.value(30, 's') < request.time)
+          && !exists(/databases/$(db)/documents/corrections/$(apres().dc))
+          && getAfter(/databases/$(db)/documents/corrections/$(apres().dc)).data.uid == uid;
+      }
+      allow read: if moi(uid);
+      allow create: if moi(uid) && forme() && apres().p == 0 && !('dc' in apres()) && !('dt' in apres());
+      allow update: if moi(uid) && forme() && (memeCompteur() || uneRemarque());
+      allow delete: if moi(uid);
+
+      // La progression (etat/e) et les passages gardés. Privés.
+      match /etat/{id} {
+        allow read, delete: if moi(uid);
+        allow create, update: if moi(uid) && id == 'e'
+          && request.resource.data.keys().hasOnly(['j', 'm']) && request.resource.data.m == request.time
+          && request.resource.data.j is string && request.resource.data.j.size() < 900000;
+      }
+      match /pks/{id} {
+        allow read, delete: if moi(uid);
+        allow create, update: if moi(uid) && id.matches('^[A-Za-z0-9]{1,40}$')
+          && request.resource.data.keys().hasOnly(['j', 'm', 'del']) && request.resource.data.m == request.time
+          && request.resource.data.j is string && request.resource.data.j.size() < 900000
+          && request.resource.data.del is bool;
+      }
+    }
+
+    // Un pseudo n'appartient qu'à une personne.
+    match /pseudos/{cle} {
+      allow get: if request.auth != null;
+      allow create: if moi(request.resource.data.uid) && request.resource.data.keys().hasOnly(['uid'])
+        && getAfter(compte(request.auth.uid)).data.cle == cle;
+      allow delete: if moi(resource.data.uid)
+        && (!existsAfter(compte(request.auth.uid)) || getAfter(compte(request.auth.uid)).data.cle != cle);
+    }
+
+    // Classement public : seulement ceux qui l'ont demandé, sous leur pseudo.
+    match /classement/{uid} {
+      allow read: if true;
+      allow create, update: if moi(uid) && confirme()
+        && request.resource.data.keys().hasOnly(['pseudo', 'n', 'p'])
+        && getAfter(compte(uid)).data.v == true
+        && request.resource.data.pseudo == getAfter(compte(uid)).data.pseudo
+        && request.resource.data.p == getAfter(compte(uid)).data.p
+        && request.resource.data.n is int && request.resource.data.n >= 0 && request.resource.data.n <= 2683;
+      allow delete: if moi(uid);
+    }
+
+    // Remarques des lecteurs : publiques, sans nom ; jamais modifiables. Elles ne changent rien au texte du site.
+    match /corrections/{id} {
+      allow read: if true;
+      allow create: if moi(request.resource.data.uid) && confirme()
+        && request.resource.data.keys().hasOnly(['uid', 'k', 'passage', 'paragraphe', 'remarque', 'avis', 'ts'])
+        && request.resource.data.ts == request.time
+        && request.resource.data.k is string && request.resource.data.k.matches('^[a-z-]{2,30}-[0-9]{1,3}$')
+        && request.resource.data.passage is string && request.resource.data.passage.size() <= 2500
+        && request.resource.data.paragraphe is string && request.resource.data.paragraphe.size() <= 2500
+        && request.resource.data.remarque is string && request.resource.data.remarque.size() >= 8 && request.resource.data.remarque.size() <= 1200
+        && request.resource.data.avis is string && request.resource.data.avis.size() <= 1500
+        && getAfter(compte(request.auth.uid)).data.dc == id
+        && getAfter(compte(request.auth.uid)).data.dt == request.time;
+      allow delete: if moi(resource.data.uid);
+    }
+  }
+}

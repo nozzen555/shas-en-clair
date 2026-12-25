@@ -500,3 +500,18 @@ button.chip{cursor:pointer}
 .selmenu{position:absolute;left:50%;transform:translateX(-50%);z-index:60;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:94vw}
 .selmenu .btn{padding:7px 12px;font-size:.88rem}
 @media print{.selmenu{display:none!important}}
+/* >>> compte */
+.cpb{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.cpb.on{background:var(--tc);border-color:var(--tc);color:#fff}
+.cp label:not(.cpc){display:block;font:600 .9rem var(--head);margin:12px 0 4px}
+.cpc{display:flex;gap:10px;align-items:flex-start;margin:14px 0;line-height:1.45}.cpc input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--tc)}
+.cpg{display:flex;flex-direction:column;gap:10px}.cpg .btn{justify-content:center;padding:13px 18px;background:var(--card);color:var(--ink);border-color:var(--line)}
+.cpx{min-height:1.5em;font-weight:600}.cps,.cpn{color:var(--muted);font-size:.92rem}.cpq{overflow-wrap:anywhere}
+.cpl{font:inherit;background:none;border:0;padding:8px 0;color:var(--accent);text-decoration:underline;cursor:pointer}
+.cpw{border:1px solid var(--warn);border-radius:12px;padding:4px 16px 16px;margin:14px 0}
+.btn.alt.cpz{color:#b3261e;border-color:#b3261e}:root[data-theme="dark"] .btn.alt.cpz{color:#ff9d94;border-color:#ff9d94}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.alt.cpz{color:#ff9d94;border-color:#ff9d94}}
+.cpr{list-style:none;padding:0}.cpr li{border-bottom:1px solid var(--line);padding:8px 0}.cpr small{color:var(--muted)}
+.cpo{list-style:none;counter-reset:c;padding:0;font-family:var(--head)}.cpo li{counter-increment:c;display:flex;gap:12px;align-items:baseline;margin:0;padding:11px 4px;border-bottom:1px solid var(--line)}
+.cpo li:before{content:counter(c);min-width:1.6em;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}.cpo b{flex:1;overflow-wrap:anywhere}.cpo span{color:var(--muted);text-align:right}
+.cpo .moi{background:color-mix(in srgb,var(--tc) 10%,var(--card));border-radius:8px}
+/* <<< compte */

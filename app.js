@@ -2,8 +2,9 @@
 "use strict";
 var C=window.CONFIG||{},META=window.META||[],SC=window.SC=window.SC||{};
 var main=document.getElementById("contenu"),prog=document.getElementById("prog"),root=document.documentElement;
+var CPT=window.COMPTE&&window.COMPTE.actif?window.COMPTE:null;/* compte.js : null tant que les comptes ne sont pas ouverts */
 var $=function(s){return document.querySelector(s)};
-var store={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+var store={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(CPT)CPT.change(k)}};
 var read=store.get("read",{}),rts=store.get("rts",{});
 var bySlug={};META.forEach(function(m){bySlug[m.slug]=m});
 var WPM=200;
@@ -263,7 +264,7 @@ function quizSetup(m,n){
       if(w.dataset.done)return;w.dataset.done=1;if(!good)b.classList.add("ko");
       w.querySelector(".qzr").textContent=(good?"Oui, c’est ça.":"Pas tout à fait : la bonne réponse est en vert.")+(q[3]?" "+q[3]:"")};
   },function(){})}
-function modal(html){var m=$("#modal");m.innerHTML='<div class="mbox" role="dialog" aria-modal="true">'+html+"</div>";m.hidden=false;m.onclick=function(e){if(e.target===m)closeModal()};document.onkeydown=function(e){if(e.key==="Escape")closeModal()};var f=m.querySelector("textarea,input,button");if(f)f.focus()}
+function modal(html,fixe){var m=$("#modal");m.innerHTML='<div class="mbox" role="dialog" aria-modal="true">'+html+"</div>";m.hidden=false;m.onclick=function(e){if(e.target===m&&!fixe)closeModal()};document.onkeydown=function(e){if(e.key==="Escape"&&!fixe)closeModal()};var f=m.querySelector("textarea,input,button");if(f)f.focus()}
 function closeModal(){var m=$("#modal");m.hidden=true;m.innerHTML="";document.onkeydown=null}
 function showCopy(u){modal("<h3>Copier le lien</h3><input id='cpy' readonly value='"+esc(u)+"'><div class='mrow'><button class='btn' id='mx' type='button'>Fermer</button></div>");var i=$("#cpy");i.select();$("#mx").onclick=closeModal}
 
@@ -597,6 +598,7 @@ function viewShare(){
   $("#bSh").onclick=function(){share("Le Talmud daf par daf, expliqué en français en quelques minutes :",u,this)};
 }
 var MORE=[["debute","Je débute","La Guemara en 3 minutes, puis 5 dapim faciles"],["jour","Daf du jour","Le Daf Yomi d’aujourd’hui"],["etudie","Déjà étudié","Les dapim ouverts, étudiés et tes marque-pages"],["hazara","Hazara","Réviser les dapim que tu as étudiés"],["passages","Mes passages","Ce que tu as gardé, classé par catégories"],["telecharger","Installer et télécharger","Sur le téléphone, et sans connexion"],["transfert","Changer d’appareil","Emporter tes dapim étudiés, marque-pages et passages"],["partager","Partager l’application",""],["avis","Donner ton avis",""],["corrections","Corrections","Ce qui a changé grâce aux lecteurs"],["apropos","À propos et fiabilité",""]];
+if(CPT){MORE.unshift(["compte","Mon compte","La même progression sur le téléphone et l’ordinateur"]);MORE.splice(MORE.length-1,0,["classement","Classement","Ceux qui étudient et corrigent le plus"]);MORE.push(["confidentialite","Confidentialité",""])}
 /* emporter ses données : transfert.js */
 function viewTransfert(){
   navOn("transfert");setTc("");document.title="Changer d’appareil · Shas en Clair";prog.style.width="0";
@@ -781,7 +783,7 @@ function corOpen(m,n,sel){
   function vals(){if(!sel)p=$("#cop").value.trim();if(p.length<8){say("Indique d’abord le passage concerné.");return null}var r=R.value.trim();if(r.length<8){say("Explique en quelques mots ce qui ne va pas.");R.focus();return null}return r}
   function draw(){if(!live())return;
     B.innerHTML=(AI&&!avis?'<button class="btn" id="cok" type="button"'+(busy?" disabled":"")+'>✦ Vérifier avec l’IA</button>':"")+'<button class="btn'+(AI&&!avis?" alt":"")+'" id="cos" type="button"'+(busy?" disabled":"")+'>Envoyer la remarque</button>'+(AI?"":'<button class="btn alt" id="coh" type="button">✦ Vérifier d’abord avec mon Claude</button>')+'<button class="btn alt" id="mx" type="button">Fermer</button>';
-    I.textContent=(AI?"La vérification utilise ton propre compte Claude. ":"")+"Ta remarque est comparée à la Guemara, à part, avant tout changement du texte."+(canDb()?"":" L’envoi passe par GitHub : il faut un compte gratuit, et la remarque y est publique.");
+    I.textContent=(AI?"La vérification utilise ton propre compte Claude. ":"")+"Ta remarque est comparée à la Guemara, à part, avant tout changement du texte."+(canDb()?"":CPT?" Elle est publique, sans ton pseudo.":" L’envoi passe par GitHub : il faut un compte gratuit, et la remarque y est publique.");
     $("#mx").onclick=function(){if(ctl)ctl.abort();closeModal()};if($("#cok"))$("#cok").onclick=check;$("#cos").onclick=send;if($("#coh"))$("#coh").onclick=function(){var r=vals();if(r){say("Chargement du texte de la Guemara…");corHand(m,n,sel,p,r)}}}
   function canDb(){return !!(DB&&W)}
   var W=false;
@@ -795,6 +797,9 @@ function corOpen(m,n,sel){
     }).catch(function(e){if(live())say(e&&e.code==="nosrc"?"Le texte source de ce daf n’a pas pu être chargé. Tu peux envoyer la remarque sans cette vérification.":e&&e.code==="json"?"L’IA n’a pas donné de réponse claire. Réessaie, ou envoie la remarque telle quelle.":errMsg(e))
     }).then(function(){busy=false;draw()})}
   function send(){var r=vals();if(!r)return;
+    if(!canDb()&&CPT){var pt=CPT.peut();if(pt!=="oui"){say({attente:"Connexion à ton compte… Réessaie dans un instant.",connexion:"Connecte-toi pour signer ta remarque. Ton texte est gardé.",mail:"Confirme d’abord ton e-mail dans « Mon compte ». Ton texte est gardé.",pseudo:"Choisis d’abord un pseudo dans « Mon compte ». Ton texte est gardé."}[pt]);
+        if(pt!=="attente"){V.insertAdjacentHTML("beforeend",'<p><a class="btn" id="cocp" href="#compte">Mon compte</a></p>');$("#cocp").onclick=closeModal}return}
+      busy=true;draw();say("Envoi…");CPT.corriger({k:K(m,n),passage:(sel?sel.t:p).slice(0,2500),paragraphe:p.slice(0,2500),remarque:r.slice(0,1200),avis:avis.slice(0,1500)}).then(function(){busy=false;store.set(dk,"");if(!live())return;R.value="";avis="";draw();say("Merci, ta remarque est envoyée. Tu peux la suivre dans « Mon compte ».")},function(e){busy=false;if(!live())return;draw();say(CPT.errer(e))});return}
     if(!canDb()){window.open(corIssue(m,n,sel,p,r,avis),"_blank","noopener");say("GitHub s’ouvre avec la remarque déjà écrite : il reste à valider l’envoi là-bas.");return}
     busy=true;draw();dbSet("corr/"+rid(),{k:K(m,n),passage:(sel?sel.t:p).slice(0,2500),paragraphe:p.slice(0,2500),remarque:r.slice(0,1200),avis:avis.slice(0,1500),ts:Date.now(),etat:"recue"}).then(function(ok){busy=false;if(!live())return;
       if(ok){store.set(dk,"");R.value="";avis="";draw();say("Merci, la remarque est enregistrée.")}else{W=false;draw();say("L’enregistrement n’a pas fonctionné. Touche encore « Envoyer » pour passer par GitHub.")}})}
@@ -812,7 +817,7 @@ function viewCorr(){
   corLoad().then(function(){if(location.hash.toLowerCase()!=="#corrections")return;
     var l=corList().filter(function(c){return pk(c.k)}).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
     setMain('<div class="page"><h1>Corrections</h1><p>Tu vois une erreur ou une phrase confuse ? Touche « Proposer une correction » en bas du daf et dis ce qui ne va pas.</p><ul class="cohow"><li>La remarque est comparée au texte de la Guemara et à Rachi.</li><li>Une remarque ne change jamais le texte directement : elle est relue à part, et la source qui la confirme est notée ici.</li><li>Les halakhot ne sont corrigées qu’avec l’accord du responsable du site.</li><li>L’ancien texte est conservé, et une correction peut être annulée.</li></ul>'+
-      (l.length?"<h2>Ce qui a changé ("+l.length+")</h2>"+l.map(function(c){var x=pk(c.k);return '<div class="coh'+(corOn(c)?"":" off")+'"><p class="cohd"><a href="#'+c.k+'">'+esc(x.m.name)+" "+x.n+"</a> · "+new Date(c.ts||0).toLocaleDateString("fr-FR")+(corOn(c)?"":" · <b>annulée</b>"+(c.motif?" ("+esc(c.motif)+")":""))+'</p><p class="coav"><b>Avant :</b> '+pkSan(c.avant)+'</p><p class="coap"><b>Après :</b> '+pkSan(c.apres)+"</p><p><b>Pourquoi :</b> "+esc(c.pourquoi||"")+"</p>"+(c.source?'<p class="cosrc">'+esc(c.source.ref||"")+" : « "+esc(c.source.citation||"")+" »</p>":"")+"</div>"}).join(""):"<p>Aucune correction pour l’instant.</p>")+"</div>")})}
+      (l.length?"<h2>Ce qui a changé ("+l.length+")</h2>"+l.map(function(c){var x=pk(c.k);return '<div class="coh'+(corOn(c)?"":" off")+'"><p class="cohd"><a href="#'+c.k+'">'+esc(x.m.name)+" "+x.n+"</a> · "+new Date(c.ts||0).toLocaleDateString("fr-FR")+(corOn(c)?"":" · <b>annulée</b>"+(c.motif?" ("+esc(c.motif)+")":""))+(CPT&&c.par?'<span data-par="'+esc(c.par)+'"></span>':"")+'</p><p class="coav"><b>Avant :</b> '+pkSan(c.avant)+'</p><p class="coap"><b>Après :</b> '+pkSan(c.apres)+"</p><p><b>Pourquoi :</b> "+esc(c.pourquoi||"")+"</p>"+(c.source?'<p class="cosrc">'+esc(c.source.ref||"")+" : « "+esc(c.source.citation||"")+" »</p>":"")+"</div>"}).join(""):"<p>Aucune correction pour l’instant.</p>")+"</div>");if(CPT)CPT.signer([].slice.call(main.querySelectorAll("[data-par]")))})}
 
 /* <<< corrections */
 function route(){
@@ -826,6 +831,9 @@ function route(){
   if(hsh==="plus")return viewMore();
   if(hsh==="transfert")return viewTransfert();
   if(/^recevoir=/.test(hsh))return recevoir();
+  if(CPT&&hsh==="compte")return CPT.page();
+  if(CPT&&hsh==="classement")return CPT.classement();
+  if(CPT&&hsh==="confidentialite")return CPT.confidentialite();
   if(hsh==="avis")return viewAvis();
   if(hsh==="apropos")return viewAbout();
   if(hsh==="etudie")return viewEtudie();
@@ -842,6 +850,22 @@ function route(){
   viewHome();
 }
 window.addEventListener("hashchange",route);
+/* relire ce qu'un autre onglet, ou le compte, vient d'écrire sur cet appareil */
+function relire(){var av=JSON.stringify([read,stars,marks,hist,hz,pks,pcats,IVL]);
+  read=store.get("read",{});rts=store.get("rts",{});hist=store.get("hist",{});pos=store.get("pos",{});marks=store.get("marks",{});stars=store.get("stars",{});hz=store.get("hz",{});pks=store.get("pks",[]);pcats=store.get("pcats",PKDEF.slice());IVL=store.get("ivl",PRESETS.standard[1]);
+  if(av===JSON.stringify([read,stars,marks,hist,hz,pks,pcats,IVL]))return;
+  if(CUR){var r=$(".rate [data-sk]"),v=stars[CUR.k]||0;if(r){r.querySelectorAll("[data-st]").forEach(function(x){x.classList.toggle("on",+x.dataset.st<=v)});$("#etst").innerHTML=studied(CUR.k)}mkShow();pkMark();return}
+  var h=location.hash.slice(1).toLowerCase(),a=document.activeElement;if((!h||/^(accueil|etudie|hazara|passages)$/.test(h)||bySlug[h])&&$("#modal").hidden&&!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))){var y=window.scrollY;route();jump(y)}}
+var relT=0;window.addEventListener("storage",function(e){if(e.key==="read"||e.key==="stars"||e.key==="marks"||e.key==="hist"||e.key==="hz"||e.key==="rts"||e.key==="pos"||e.key==="pks"||e.key==="pcats"||e.key==="ivl"||e.key===null){clearTimeout(relT);relT=setTimeout(relire,30)}});
+if(CPT)CPT.demarrer({relire:relire,esc:esc,modal:modal,fermer:closeModal,poser:setMain,
+  titre:function(r,t){navOn(r);setTc("");document.title=t+" · Shas en Clair";prog.style.width="0"},
+  nom:function(k){var x=pk(k);return x?x.m.name+" "+x.n:k},
+  corrections:function(){return corLoad().then(function(){return corList()})},
+  /* la lecture a continué sur un autre appareil : y aller seul si le lecteur vient d’ouvrir l’appli, sinon le proposer */
+  ailleurs:function(k,seul){var x=pk(k);if(!x)return;var nom=x.m.name+" "+x.n,va=function(){if(CUR){clearTimeout(CUR.tm);CUR=null}if(location.hash.slice(1)===k)route();else location.hash=k};
+    var o=$(".cptoast");if(o)o.remove();if(CUR&&CUR.k===k&&!seul)return;if(seul)va();
+    var t=document.createElement("div");t.className="pktoast cptoast";t.setAttribute("role","status");t.innerHTML=seul?"Repris de ton autre appareil : "+esc(nom):"Sur ton autre appareil : "+esc(nom)+' · <button type="button">Y aller</button>';
+    document.body.appendChild(t);var b=t.querySelector("button");if(b)b.onclick=function(){t.remove();va()};setTimeout(function(){t.remove()},seul?5000:12000)}});
 var topEl=document.querySelector(".top"),lastY=window.scrollY||0;window.addEventListener("scroll",function(){var y=window.scrollY||0;if(topEl){if(y>lastY+6&&y>80){topEl.classList.add("hid");document.body.classList.add("reading")}else if(y<lastY-6||y<80){topEl.classList.remove("hid");document.body.classList.remove("reading")}}lastY=y},{passive:true});
 window.addEventListener("hashchange",function(){if(topEl)topEl.classList.remove("hid");document.body.classList.remove("reading")});
 window.addEventListener("scroll",function(){var a=$("article");if(!a){return}var r=a.getBoundingClientRect(),t=a.offsetHeight-window.innerHeight*0.6,p=Math.min(1,Math.max(0,-r.top/Math.max(1,t)));prog.style.width=(p*100)+"%";
@@ -849,6 +873,6 @@ window.addEventListener("scroll",function(){var a=$("article");if(!a){return}var
 if(swOK()){try{navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}}
 (function(){var h=(location.hash||"").replace(/^#/,"");if(!h){var last=store.get("last",null),go=null;
   if(last&&bySlug[last.slug])go=isRead(last.slug,last.n)&&!pos[last.slug+"-"+last.n]?nextDaf():last.slug+"-"+last.n;else go=nextDaf();
-  if(go){try{history.replaceState(null,"","#"+go)}catch(e){}if(!location.hash)location.hash=go}}})();
+  if(go){window.AUTODAF={k:go,last:last,t:hist[go]||0};/* ouvert tout seul : ne passe pas devant le dernier daf d’un autre appareil */try{history.replaceState(null,"","#"+go)}catch(e){}if(!location.hash)location.hash=go}}})();
 route();
 })();
