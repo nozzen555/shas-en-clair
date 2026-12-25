@@ -1,7 +1,7 @@
 /* Shas en Clair : lecture hors ligne.
    APP = coquille de l'appli (change à chaque version) ; DATA = textes, gardés d'une version à l'autre. */
-var APP="shasclair-app-12",DATA="shasclair-data";
-var SHELL=["./","index.html","style.css?v=12","app.js?v=12","config.js","transfert.js?v=1","demenage.html","suguia.js?v=2","debutant.js?v=2","data/meta.js","data/corrections.js","data/index.js","manifest.webmanifest","icons/icon-192.png"];
+var APP="shasclair-app-13",DATA="shasclair-data";
+var SHELL=["./","index.html","style.css?v=13","app.js?v=13","config.js","transfert.js?v=1","demenage.html","suguia.js?v=2","debutant.js?v=2","data/meta.js","data/corrections.js","data/index.js","manifest.webmanifest","icons/icon-192.png"];
 self.addEventListener("install",function(e){self.skipWaiting();
   e.waitUntil(caches.open(APP).then(function(c){return Promise.all(SHELL.map(function(u){return c.add(new Request(u,{cache:"no-cache"})).catch(function(){})}))}))});
 /* les textes déjà téléchargés par une ancienne version sont repris, puis les anciens caches sont vidés */
