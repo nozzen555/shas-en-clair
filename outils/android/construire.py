@@ -9,16 +9,15 @@ Avec --bundletool bundletool-all.jar (github.com/google/bundletool), fabrique au
 
 La clé de signature ne doit JAMAIS entrer dans ce dépôt public. Une mise à jour ne s'installe par-dessus l'ancienne
 appli que si elle est signée avec la même clé. Le numéro de version vient de la date : une version par heure au plus.
-L'appli reprend le site tel quel (app.js, style.css, data/), avec casher:true dans la configuration.
+L'appli reprend le site tel quel (app.js, style.css, data/) ; casher.js y retire ce qui a besoin d'Internet.
 """
 import argparse, datetime, json, pathlib, re, shutil, subprocess, sys, tempfile, zipfile
 sys.dont_write_bytecode = True
 ICI = pathlib.Path(__file__).resolve().parent
 SITE = ICI.parent.parent
-CONFIG = 'window.CONFIG={siteName:"Shas en Clair",site:"",donateUrl:"",donateNote:"",email:"",src:false,pwa:false,downloads:false,casher:true};\n'
-# sans IA ni voix de lecture (WebView n'en a pas) ; très petits écrans et téléphones à touches : focus bien visible
+CONFIG = 'window.CONFIG={siteName:"Shas en Clair",site:"",donateUrl:"",donateNote:"",email:"",src:false,pwa:false,downloads:false};\n'
+# très petits écrans et téléphones à touches : focus bien visible
 CSS_APPLI = """
-.aib,.lis{display:none!important}
 a:focus,button:focus,summary:focus,input:focus{outline:3px solid #d9822b;outline-offset:2px}
 @media(max-width:300px){.top .brand span+span{display:none}.tabs{left:0;right:0;width:auto}.tabs a{min-width:0;flex:1 1 0;padding-left:0;padding-right:0}
 .jour .jl{flex-wrap:wrap}.tabs a span{display:none}.mkb{right:8px}.pager .btn{padding-left:10px;padding-right:10px}}
@@ -46,6 +45,7 @@ def page(h):
     h = un(r'<link rel="stylesheet" href="style\.css[^>]*>', CHOIX, h)
     h = un(r'<a href="daf/index\.html">[^<]*</a> · ', "", h)
     h = un(r'<a href="#avis">[^<]*</a>', '<a href="#plus" onclick="Appli.simple()">Affichage simple</a>', h)
+    h = un(r'<script src="app\.js', '<script src="casher.js"></script>\n<script src="app.js', h)
     h = un(r'</body>', PRET, h)
     return re.sub(r'(src="[^"?]+)\?v=\d+', r"\1", h)
 
@@ -72,6 +72,7 @@ def contenu(vers):
     (vers / "data").mkdir(parents=True)
     for f in ("app.js", "suguia.js", "debutant.js", "transfert.js"):
         shutil.copy(SITE / f, vers / f)
+    shutil.copy(ICI / "casher.js", vers / "casher.js")
     (vers / "config.js").write_text(CONFIG, encoding="utf-8")
     (vers / "index.html").write_text(page((SITE / "index.html").read_text(encoding="utf-8")), encoding="utf-8")
     css = (SITE / "style.css").read_text(encoding="utf-8")
