@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """Fabrique l'application Android sans Internet (téléphones casher).
 
-    apt-get install aapt apksigner zipalign dalvik-exchange libandroid-23-java   # et un JDK
-    python3 outils/android/construire.py --cle /chemin/shas.jks --mdp /chemin/mot-de-passe.txt --sortie /tmp/Shas-en-Clair.apk
+    apt-get install aapt apksigner zipalign dalvik-exchange   # et un JDK
+    python3 outils/android/construire.py --cle /chemin/shas.jks --mdp /chemin/mot-de-passe.txt --android android.jar --sortie /tmp/Shas-en-Clair.apk
+
+android.jar : les classes et ressources d'Android 13, par exemple org.robolectric:android-all:13-robolectric-9030017 (Maven Central).
+Avec --bundletool bundletool-all.jar (github.com/google/bundletool), fabrique aussi le fichier .aab demandé par Google Play.
 
 La clé de signature ne doit JAMAIS entrer dans ce dépôt public. Une mise à jour ne s'installe par-dessus l'ancienne
 appli que si elle est signée avec la même clé. Le numéro de version vient de la date : une version par heure au plus.
 L'appli reprend le site tel quel (app.js, style.css, data/), avec casher:true dans la configuration.
 """
-import argparse, datetime, json, pathlib, re, shutil, subprocess, sys, tempfile
+import argparse, datetime, json, pathlib, re, shutil, subprocess, sys, tempfile, zipfile
 sys.dont_write_bytecode = True
 ICI = pathlib.Path(__file__).resolve().parent
 SITE = ICI.parent.parent
-JAR = "/usr/lib/android-sdk/platforms/android-23/android.jar"
 CONFIG = 'window.CONFIG={siteName:"Shas en Clair",site:"",donateUrl:"",donateNote:"",email:"",src:false,pwa:false,downloads:false,casher:true};\n'
 # sans IA ni voix de lecture (WebView n'en a pas) ; très petits écrans et téléphones à touches : focus bien visible
 CSS_APPLI = """
@@ -121,6 +123,8 @@ def main():
     p.add_argument("--cle", required=True)
     p.add_argument("--mdp", required=True, help="fichier qui contient le mot de passe de la clé")
     p.add_argument("--sortie", required=True)
+    p.add_argument("--android", required=True, help="android.jar d'Android 13 (aapt2 d'Ubuntu ne lit pas celui d'Android 16)")
+    p.add_argument("--bundletool", help="pour fabriquer aussi le .aab de Google Play")
     p.add_argument("--garder", help="dossier où laisser le contenu et les classes, pour les essais")
     o = p.parse_args()
     if SITE in pathlib.Path(o.cle).resolve().parents:
@@ -134,16 +138,29 @@ def main():
         ressources(w / "res")
         contenu(w / "assets")
         brut, aligne = w / "brut.apk", w / "aligne.apk"
-        lance("aapt", "package", "-f", "-M", ICI / "AndroidManifest.xml", "-S", w / "res", "-A", w / "assets", "-I", JAR,
-              "--version-code", t.strftime("%Y%m%d%H"), "--version-name", t.strftime("%Y.%m.%d"), "-F", brut)
-        lance("javac", "-nowarn", "-encoding", "UTF-8", "-source", "8", "-target", "8", "-bootclasspath", JAR,
+        lance("aapt2", "compile", "--dir", w / "res", "-o", w / "res.zip")
+        lien = ["aapt2", "link", "--manifest", ICI / "AndroidManifest.xml", "-A", w / "assets", "-I", o.android,
+                "--version-code", t.strftime("%Y%m%d%H"), "--version-name", t.strftime("%Y.%m.%d")]
+        lance(*lien, "-o", brut, w / "res.zip")
+        lance("javac", "-nowarn", "-encoding", "UTF-8", "--release", "8", "-cp", o.android,
               "-d", w / "classes", *(ICI / "src").rglob("*.java"))
         lance("dalvik-exchange", "--dex", "--output=" + str(w / "classes.dex"), w / "classes")
         lance("aapt", "add", brut, "classes.dex", cwd=w, stdout=subprocess.DEVNULL)
         lance("zipalign", "-f", "4", brut, aligne)
-        lance("apksigner", "sign", "--ks", o.cle, "--ks-pass", "file:" + o.mdp, "--min-sdk-version", "19",
-              "--v1-signing-enabled", "true", "--v2-signing-enabled", "true", "--out", o.sortie, aligne)
-        lance("apksigner", "verify", "--min-sdk-version", "19", o.sortie)
+        lance("apksigner", "sign", "--ks", o.cle, "--ks-pass", "file:" + o.mdp, "--min-sdk-version", "17",
+              "--v1-signing-enabled", "true", "--v2-signing-enabled", "true", "--v4-signing-enabled", "false", "--out", o.sortie, aligne)
+        lance("apksigner", "verify", "--min-sdk-version", "17", o.sortie)
+        if o.bundletool:
+            aab = pathlib.Path(o.sortie).with_suffix(".aab")
+            proto, module = w / "proto.apk", w / "base.zip"
+            lance(*lien, "--proto-format", "-o", proto, w / "res.zip")
+            with zipfile.ZipFile(proto) as e, zipfile.ZipFile(module, "w", zipfile.ZIP_DEFLATED) as s:
+                for n in e.namelist():
+                    s.writestr("manifest/" + n if n == "AndroidManifest.xml" else n, e.read(n))
+                s.write(w / "classes.dex", "dex/classes.dex")
+            aab.unlink(missing_ok=True)
+            lance("java", "-jar", o.bundletool, "build-bundle", "--modules=" + str(module), "--output=" + str(aab))
+            lance("jarsigner", "-keystore", o.cle, "-storepass:file", o.mdp, aab, "shas", stdout=subprocess.DEVNULL)
     print(o.sortie, round(pathlib.Path(o.sortie).stat().st_size / 1e6, 1), "Mo")
 
 

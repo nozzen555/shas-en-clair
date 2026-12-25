@@ -2,10 +2,14 @@ package fr.shasenclair.app;
 
 import android.app.Activity;
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -25,7 +29,8 @@ public class Accueil extends Activity {
   /** Ne jamais changer : les dapim étudiés et les passages gardés du lecteur sont rangés sous cette adresse. */
   static final String BASE = "https://appassets.androidplatform.net/";
   static final int CHROME_MINIMUM = 60;
-  static final long ATTENTE_MS = 25000;
+  static final int PETIT_ECRAN_DP = 320;
+  static final long ATTENTE_MS = 12000;
 
   WebView web;
   Lecteur lecteur;
@@ -36,9 +41,11 @@ public class Accueil extends Activity {
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
-    /* téléphone à touches : le lecteur simple, fait de listes, se parcourt mieux avec les flèches */
-    boolean touches = !getPackageManager().hasSystemFeature("android.hardware.touchscreen");
-    if (reglages().getBoolean("simple", touches)) { lecteurSimple(); return; }
+    bords();
+    /* petit écran ou téléphone à touches : le lecteur simple, fait de listes, est plus léger et se parcourt avec les flèches */
+    boolean petit = !getPackageManager().hasSystemFeature("android.hardware.touchscreen")
+        || getResources().getConfiguration().smallestScreenWidthDp < PETIT_ECRAN_DP;
+    if (reglages().getBoolean("simple", petit)) { lecteurSimple(); return; }
     try {
       web = new WebView(this);
       if (versionChrome(web.getSettings().getUserAgentString()) < CHROME_MINIMUM) { webImpossible = true; lecteurSimple(); return; }
@@ -50,6 +57,18 @@ public class Accueil extends Activity {
       webImpossible = true;
       lecteurSimple();
     }
+  }
+
+  /** Depuis Android 15, l'appli s'étend sous les barres du système et sous le clavier : garder le contenu entre elles. */
+  void bords() {
+    if (Build.VERSION.SDK_INT < 35) return;
+    getWindow().getDecorView().setBackgroundColor(Lecteur.BLEU);
+    findViewById(android.R.id.content).setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+      @Override public WindowInsets onApplyWindowInsets(View v, WindowInsets i) {
+        v.setPadding(i.getSystemWindowInsetLeft(), i.getSystemWindowInsetTop(), i.getSystemWindowInsetRight(), i.getSystemWindowInsetBottom());
+        return i.consumeSystemWindowInsets();
+      }
+    });
   }
 
   SharedPreferences reglages() { return getSharedPreferences("lecteur", 0); }
@@ -76,6 +95,12 @@ public class Accueil extends Activity {
     w.setWebViewClient(new WebViewClient() {
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, String url) { return repondre(url); }
       @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return !url.startsWith(BASE); }
+      /* mémoire insuffisante (Android 8 et plus) : sans cette réponse, Android ferme toute l'appli */
+      @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+        webImpossible = true;
+        lecteurSimple();
+        return true;
+      }
       @Override public void onReceivedError(WebView v, int code, String texte, String url) {
         if ((BASE + "index.html").equals(url)) { webImpossible = true; lecteurSimple(); }
       }
