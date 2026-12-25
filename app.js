@@ -68,7 +68,13 @@ function posSave(){
   Object.keys(pos).sort(function(x,y){return pos[y].t-pos[x].t}).slice(100).forEach(function(k){delete pos[k]});
   store.set("pos",pos)}
 /* le bouton marque-page s’efface sous le texte, pour ne pas couvrir « Daf suivant » */
-function mkSee(){var b=$("#bMk"),a=$("article");if(b&&a)b.classList.toggle("off",a.getBoundingClientRect().bottom<window.innerHeight-70)}
+function mkSee(){var a=$("article");["#bMk","#bSel"].forEach(function(s){var b=$(s);if(b&&a)b.classList.toggle("off",a.getBoundingClientRect().bottom<window.innerHeight-70)})}
+/* Sélection de texte : les boutons « Expliquer / Garder / Corriger ce passage » n’apparaissent qu’après avoir touché ✍️ */
+var SELON=false;
+function selMark(){var b=$("#bSel");if(b){b.classList.toggle("on",SELON);b.setAttribute("aria-label",SELON?"Arrêter la sélection":"Sélectionner du texte")}document.body.classList.toggle("selon",SELON)}
+function selOff(){SELON=false;selMark();["#aisel","#pksel","#cosel"].forEach(function(s){var x=$(s);if(x)x.hidden=true})}
+function selToggle(){if(SELON){selOff();return}SELON=true;selMark();var t=document.createElement("div");t.className="pktoast";t.style.bottom="auto";t.style.top="84px";t.textContent="Sélectionne maintenant quelques lignes du texte.";document.body.appendChild(t);setTimeout(function(){t.remove()},2600);var se=window.getSelection();if(se&&String(se).trim())document.dispatchEvent(new Event("selectionchange"))}
+window.addEventListener("hashchange",selOff);
 window.addEventListener("scroll",mkSee,{passive:true});
 function posLeave(){posSave();if(CUR){clearTimeout(CUR.tm);CUR=null}var t=$(".postoast");if(t)t.remove();mkPick(false)}
 function posSetup(k){
@@ -206,11 +212,11 @@ function viewDaf(m,n){
       '<div class="pager">'+prev+next+'</div>'+
       '<div class="actions dafact"><button class="btn alt" id="bShare" type="button">Partager ce daf</button><button class="btn alt lis" type="button" data-lis="1">🔊 Écouter la synthèse</button>'+(C.pwa?'<button class="btn alt" id="bPrint" type="button">Imprimer ou PDF</button>':"")+'<button class="btn alt" id="bFix" type="button">Proposer une correction</button><a class="btn alt" href="'+sefUrl(m.slug,n)+'" target="_blank" rel="noopener">Texte de la Guemara ↗</a></div>'+
       '<p class="jesuis"><a href="#jesuis-'+m.slug+"-"+n+'">J’en suis à ce daf : marquer tous les dapim d’avant comme étudiés</a></p>'+
-      '<div class="aiask" id="aiask" hidden><h2>Une question sur ce daf ?</h2><p>Pose ta question ou sélectionne un passage du texte : l’IA te l’explique plus simplement, avec des exemples.</p><div class="airow"><input id="aiq" type="text" aria-label="Ta question" placeholder="Ex. : pourquoi Rabbi Akiva dit cela ?"><button class="btn" id="aigo" type="button">Demander</button></div></div><section class="daffull" id="daffull" hidden></section><section class="qa" id="qa" hidden></section>'+
-      '<p class="note">Synthèse de la Guemara pour la lecture. Elle ne remplace pas le texte original, ni un rav pour la halakha pratique.</p><button id="bMk" class="mkb" type="button">🔖</button>');
+      '<div class="aiask" id="aiask" hidden><h2>Une question sur ce daf ?</h2><p>Pose ta question, ou touche ✍️ en bas puis sélectionne un passage du texte : l’IA te l’explique plus simplement, avec des exemples.</p><div class="airow"><input id="aiq" type="text" aria-label="Ta question" placeholder="Ex. : pourquoi Rabbi Akiva dit cela ?"><button class="btn" id="aigo" type="button">Demander</button></div></div><section class="daffull" id="daffull" hidden></section><section class="qa" id="qa" hidden></section>'+
+      '<p class="note">Synthèse de la Guemara pour la lecture. Elle ne remplace pas le texte original, ni un rav pour la halakha pratique.</p><button id="bMk" class="mkb" type="button">🔖</button><button id="bSel" class="mkb selb" type="button" aria-label="Sélectionner du texte" title="Sélectionner du texte">✍️</button>');
     main.querySelectorAll("[data-go]").forEach(function(a){a.onclick=function(e){e.preventDefault();var t=document.getElementById(a.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})}});
     if(DEB)DEB.terms([$(".plan"),$("article")],d.gloss);
-    $("#bMk").onclick=mkButton;
+    $("#bMk").onclick=mkButton;$("#bSel").onclick=selToggle;selMark();
     $("#bFix").onclick=function(){fixModal(m,n)};
     aiSetup(m,n,d);
     lisSetup(m,n,d);
@@ -291,10 +297,10 @@ function aiSetup(m,n,d){
     var fb=$("#aisel");if(!fb){fb=document.createElement("button");fb.id="aisel";fb.type="button";fb.className="aisel";fb.textContent="✦ Expliquer ce passage";fb.hidden=true;document.body.appendChild(fb)}
     var pick=function(){var se=window.getSelection(),t=se?String(se).trim():"";var art=main.querySelector("article,#trout");var ok=false;
       if(t.length>=8&&se.rangeCount){var c=se.getRangeAt(0).commonAncestorContainer;main.querySelectorAll("article,#trout").forEach(function(z){if(z.contains(c))ok=true})}
-      if(!ok){fb.hidden=true;return}
+      if(!ok||!SELON){fb.hidden=true;return}
       var r=se.getRangeAt(0).getBoundingClientRect();fb.hidden=false;fb.style.top=(window.scrollY+r.bottom+8)+"px";fb.style.left=Math.max(8,Math.min(window.scrollX+r.left,window.scrollX+document.documentElement.clientWidth-230))+"px";
       fb.onmousedown=function(e){e.preventDefault()};
-      fb.onclick=function(){fb.hidden=true;aiOpen(m,n,d,{q:"Explique-moi plus clairement ce passage, en le replaçant dans le raisonnement du daf : « "+t.slice(0,1500)+" »",label:"Passage : « "+(t.length>80?t.slice(0,80)+"…":t)+" »",share:true})}};
+      fb.onclick=function(){selOff();aiOpen(m,n,d,{q:"Explique-moi plus clairement ce passage, en le replaçant dans le raisonnement du daf : « "+t.slice(0,1500)+" »",label:"Passage : « "+(t.length>80?t.slice(0,80)+"…":t)+" »",share:true})}};
     document.onselectionchange=function(){clearTimeout(pick.t);pick.t=setTimeout(pick,250)};
   });
   qaLoad(m,n);
@@ -652,10 +658,10 @@ function pkSelPick(){
   var fb=$("#pksel"),se=window.getSelection(),t=se?String(se).trim():"",ok=false,sec=null;
   if(!fb){fb=document.createElement("button");fb.id="pksel";fb.type="button";fb.className="aisel pksel";fb.textContent="☆ Garder ce passage";fb.hidden=true;fb.onmousedown=function(e){e.preventDefault()};document.body.appendChild(fb)}
   if(PKCTX&&t.length>=8&&se.rangeCount){var c=se.getRangeAt(0).commonAncestorContainer,art=main.querySelector("article");if(art&&art.contains(c)){ok=true;var el=c.nodeType===1?c:c.parentNode,s=el&&el.closest?el.closest("article section[id^='s']"):null;if(s)sec=+s.id.slice(1)}}
-  if(!ok){fb.hidden=true;corPick(null);return}
+  if(!ok||!SELON){fb.hidden=true;corPick(null);return}
   var r=se.getRangeAt(0).getBoundingClientRect(),ai=$("#aisel"),dy=(ai&&!ai.hidden)?52:8;
   fb.hidden=false;fb.style.top=(window.scrollY+r.bottom+dy)+"px";fb.style.left=Math.max(8,Math.min(window.scrollX+r.left,window.scrollX+document.documentElement.clientWidth-230))+"px";
-  var ctx=PKCTX;corPick(ctx,t,se.getRangeAt(0).cloneRange(),window.scrollY+r.bottom+dy+44,parseFloat(fb.style.left));fb.onclick=function(){fb.hidden=true;corPick(null);var d=ctx.d,ti=sec!=null&&d.secs[sec]?plain(d.secs[sec][0]).replace(/^\d+\.\s*/,""):"Passage";
+  var ctx=PKCTX;corPick(ctx,t,se.getRangeAt(0).cloneRange(),window.scrollY+r.bottom+dy+44,parseFloat(fb.style.left));fb.onclick=function(){selOff();var d=ctx.d,ti=sec!=null&&d.secs[sec]?plain(d.secs[sec][0]).replace(/^\d+\.\s*/,""):"Passage";
     pkEdit({slug:ctx.m.slug,n:ctx.n,sec:sec,sel:1,title:ti,paras:[esc(t.slice(0,4000))]},true)};
 }
 document.addEventListener("selectionchange",function(){clearTimeout(pkSelPick.t);pkSelPick.t=setTimeout(pkSelPick,250)});
@@ -690,7 +696,7 @@ function viewPassages(){
   var mg='<details class="hzset pkman"><summary>Gérer mes catégories</summary><ul class="pkcl">'+pcats.map(function(c,i){return '<li><input type="text" maxlength="40" value="'+esc(c)+'" data-pr="'+i+'"><button type="button" class="ic" data-pu="'+i+'" aria-label="Monter">↑</button><button type="button" class="ic" data-px="'+i+'" aria-label="Supprimer">✕</button></li>'}).join("")+
     '</ul><div class="airow"><input id="pknc2" type="text" maxlength="40" placeholder="Nouvelle catégorie"><button class="btn alt" id="pkadd2" type="button">Ajouter</button></div>'+
     '<p class="fsub">Tes passages restent sur cet appareil. Pour les transférer (par exemple de l’ordinateur au téléphone), exporte-les puis importe le fichier sur l’autre appareil.</p><div class="mrow" style="justify-content:flex-start"><button class="btn alt" id="pkexp" type="button">Exporter</button><button class="btn alt" id="pkimp" type="button">Importer</button><input type="file" id="pkfile" accept=".json,application/json" hidden></div></details>';
-  setMain('<div class="hzwrap"><h1>Mes passages</h1><p class="fsub">Les passages de la Guemara que tu as gardés, classés par catégories. Pour en garder un, touche « ☆ Garder » à la fin d’une partie, ou sélectionne quelques lignes du texte.</p>'+
+  setMain('<div class="hzwrap"><h1>Mes passages</h1><p class="fsub">Les passages de la Guemara que tu as gardés, classés par catégories. Pour en garder un, touche « ☆ Garder » à la fin d’une partie, ou touche ✍️ en bas d’un daf puis sélectionne quelques lignes du texte.</p>'+
     (pks.length?'<input class="sbox" id="pkq" type="search" placeholder="Chercher dans mes passages" value="'+esc(q)+'"><div class="chips pktabs">'+tabs+"</div>":"")+
     '<div id="pkl">'+(cards||(pks.length?"<p>Aucun passage ici.</p>":'<p>Tu n’as encore gardé aucun passage. Ouvre un daf et touche « ☆ Garder » à la fin d’une partie.</p>'))+"</div>"+mg+"</div>");
   main.querySelectorAll("[data-pf]").forEach(function(b){b.onclick=function(){store.set("pkf",b.dataset.pf);viewPassages()}});
@@ -787,13 +793,13 @@ function corPick(ctx,t,range,top,left){var b=$("#cosel");
   if(!b){b=document.createElement("button");b.id="cosel";b.type="button";b.className="aisel cosel";b.textContent="✎ Corriger ce passage";b.hidden=true;b.onmousedown=function(e){e.preventDefault()};document.body.appendChild(b)}
   if(!ctx){b.hidden=true;return}
   var it=corItem(range.startContainer);b.hidden=false;b.style.top=top+"px";b.style.left=left+"px";
-  b.onclick=function(){b.hidden=true;["#pksel","#aisel"].forEach(function(s){var x=$(s);if(x)x.hidden=true});corOpen(ctx.m,ctx.n,{t:t,item:it.indexOf(t.slice(0,40))>=0?it:""})}}
+  b.onclick=function(){selOff();corOpen(ctx.m,ctx.n,{t:t,item:it.indexOf(t.slice(0,40))>=0?it:""})}}
 window.addEventListener("hashchange",function(){corPick(null)});
 function viewCorr(){
   navOn("");document.title="Corrections · Shas en Clair";prog.style.width="0";setTc("");setMain('<p class="loading">Chargement…</p>');
   corLoad().then(function(){if(location.hash.toLowerCase()!=="#corrections")return;
     var l=corList().filter(function(c){return pk(c.k)}).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
-    setMain('<div class="page"><h1>Corrections</h1><p>Tu vois une erreur ou une phrase confuse ? Sélectionne-la dans le daf, touche « ✎ Corriger ce passage » et dis ce qui ne va pas.</p><ul class="cohow"><li>La remarque est comparée au texte de la Guemara et à Rachi.</li><li>Une remarque ne change jamais le texte directement : elle est relue à part, et la source qui la confirme est notée ici.</li><li>Les halakhot ne sont corrigées qu’avec l’accord du responsable du site.</li><li>L’ancien texte est conservé, et une correction peut être annulée.</li></ul>'+
+    setMain('<div class="page"><h1>Corrections</h1><p>Tu vois une erreur ou une phrase confuse ? Touche ✍️ en bas du daf, sélectionne-la, touche « ✎ Corriger ce passage » et dis ce qui ne va pas.</p><ul class="cohow"><li>La remarque est comparée au texte de la Guemara et à Rachi.</li><li>Une remarque ne change jamais le texte directement : elle est relue à part, et la source qui la confirme est notée ici.</li><li>Les halakhot ne sont corrigées qu’avec l’accord du responsable du site.</li><li>L’ancien texte est conservé, et une correction peut être annulée.</li></ul>'+
       (l.length?"<h2>Ce qui a changé ("+l.length+")</h2>"+l.map(function(c){var x=pk(c.k);return '<div class="coh'+(corOn(c)?"":" off")+'"><p class="cohd"><a href="#'+c.k+'">'+esc(x.m.name)+" "+x.n+"</a> · "+new Date(c.ts||0).toLocaleDateString("fr-FR")+(corOn(c)?"":" · <b>annulée</b>"+(c.motif?" ("+esc(c.motif)+")":""))+'</p><p class="coav"><b>Avant :</b> '+pkSan(c.avant)+'</p><p class="coap"><b>Après :</b> '+pkSan(c.apres)+"</p><p><b>Pourquoi :</b> "+esc(c.pourquoi||"")+"</p>"+(c.source?'<p class="cosrc">'+esc(c.source.ref||"")+" : « "+esc(c.source.citation||"")+" »</p>":"")+"</div>"}).join(""):"<p>Aucune correction pour l’instant.</p>")+"</div>")})}
 
 /* <<< corrections */
