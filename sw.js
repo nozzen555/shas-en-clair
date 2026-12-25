@@ -1,7 +1,7 @@
 /* Shas en Clair : lecture hors ligne.
    APP = coquille de l'appli (change à chaque version) ; DATA = textes, gardés d'une version à l'autre. */
-var APP="shasclair-app-13",DATA="shasclair-data";
-var SHELL=["./","index.html","style.css?v=13","app.js?v=13","config.js","transfert.js?v=1","demenage.html","suguia.js?v=2","debutant.js?v=2","data/meta.js","data/corrections.js","data/index.js","manifest.webmanifest","icons/icon-192.png"];
+var APP="shasclair-app-14",DATA="shasclair-data";
+var SHELL=["./","index.html","style.css?v=14","app.js?v=14","config.js","transfert.js?v=2","compte.js?v=1","demenage.html","suguia.js?v=2","debutant.js?v=2","data/meta.js","data/corrections.js","data/index.js","manifest.webmanifest","icons/icon-192.png"];
 self.addEventListener("install",function(e){self.skipWaiting();
   e.waitUntil(caches.open(APP).then(function(c){return Promise.all(SHELL.map(function(u){return c.add(new Request(u,{cache:"no-cache"})).catch(function(){})}))}))});
 /* les textes déjà téléchargés par une ancienne version sont repris, puis les anciens caches sont vidés */
@@ -18,7 +18,7 @@ self.addEventListener("fetch",function(e){var r=e.request,u=new URL(r.url);if(r.
       fetch(r).then(function(x){clearTimeout(t);
         if(x.type==="opaqueredirect")return c.match("demenage.html").then(function(d){put(d||x)});       /* le site a changé d'adresse */
         if(x.ok)c.put("index.html",x.clone());put(x)},function(){clearTimeout(t);c.match("index.html").then(function(h){put(h||Response.error())})})})}));return}
-  var name=/^(data|src)\//.test(p)&&!/^data\/(meta|index|corrections)\.js/.test(p)?DATA:APP;
+  var name=/^(data|src)\//.test(p)&&!/^data\/((meta|index|corrections)\.js|remarques-vues\.json)/.test(p)?DATA:APP;
   e.respondWith(caches.open(name).then(function(c){return c.match(r).then(function(hit){                 /* le reste : tout de suite depuis l'appareil, mis à jour derrière */
     var net=fetch(r).then(function(x){if(x&&x.ok)c.put(r,x.clone());return x});
     if(hit){e.waitUntil(net.catch(function(){}));return hit}return net})}))});

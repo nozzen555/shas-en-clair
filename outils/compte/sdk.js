@@ -1,0 +1,6 @@
+/* Ce que compte.js utilise de Firebase, réuni en un seul fichier (compte-sdk.js) servi par le site lui-même. Voir README.md. */
+import {initializeApp} from "firebase/app";
+import {initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,browserPopupRedirectResolver,connectAuthEmulator,onAuthStateChanged,signInWithPopup,signInWithCredential,GoogleAuthProvider,OAuthProvider,EmailAuthProvider,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,sendEmailVerification,reauthenticateWithPopup,reauthenticateWithCredential,signOut,deleteUser} from "firebase/auth";
+import {getFirestore,connectFirestoreEmulator,doc,collection,getDoc,getDocs,query,where,orderBy,limit,runTransaction,writeBatch,serverTimestamp,Timestamp} from "firebase/firestore/lite";
+window.FBSDK={initializeApp,initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,browserPopupRedirectResolver,connectAuthEmulator,onAuthStateChanged,signInWithPopup,signInWithCredential,GoogleAuthProvider,OAuthProvider,EmailAuthProvider,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,sendEmailVerification,reauthenticateWithPopup,reauthenticateWithCredential,signOut,deleteUser,
+getFirestore,connectFirestoreEmulator,doc,collection,getDoc,getDocs,query,where,orderBy,limit,runTransaction,writeBatch,serverTimestamp,Timestamp};

@@ -6,6 +6,8 @@
   python3 -I outils/corrections.py appliquer proposition.json
   python3 -I outils/corrections.py annuler <id> "motif"
   python3 -I outils/corrections.py journal
+  python3 -I outils/corrections.py remarques            remarques envoyées avec un compte, pas encore traitées
+  python3 -I outils/corrections.py ecarter <id>         remarque relue, sans changement du texte
 
 Le texte d'un daf n'est jamais réécrit ici : une correction est une ligne de
 data/corrections.js (avant, après, pourquoi, source), appliquée à l'affichage.
@@ -15,6 +17,7 @@ import difflib, html, json, os, re, sys, time, unicodedata, urllib.error, urllib
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FICHIER = os.environ.get("CORR_FICHIER", os.path.join(RACINE, "data", "corrections.js"))
+VUES = os.environ.get("CORR_VUES", os.path.join(RACINE, "data", "remarques-vues.json"))
 CACHE = os.environ.get("CORR_CACHE", os.path.expanduser("~/.cache/shas-sources"))
 SEAU = "https://storage.googleapis.com/sefaria-export/json/Talmud/Bavli/"
 MAX_JOUR, MAX_DAF_JOUR = 10, 3
@@ -64,6 +67,46 @@ def ecrire(l):
     with open(tmp, "w", encoding="utf-8") as f:
         f.write("window.CORR=" + json.dumps(l, ensure_ascii=False, indent=1).replace("</", "<\\/") + ";\n")
     os.replace(tmp, FICHIER)
+
+
+def vues():
+    return json.loads(lire(VUES)) if os.path.exists(VUES) else []
+
+
+def valeur(v):
+    return v.get("stringValue", v.get("timestampValue", ""))
+
+
+def remarques():
+    """Remarques en attente : [{id, uid, k, passage, paragraphe, remarque, ts}], les plus anciennes d'abord."""
+    t = lire(os.path.join(RACINE, "config.js"))
+    m = re.search(r'projectId:\s*"([a-z0-9-]+)"', t)
+    if not m:
+        raise Refus("les comptes ne sont pas ouverts (config.js)")
+    url = "https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documents/corrections?pageSize=300" % m[1]
+    faites = set(vues()) | {c["origine"][9:] for c in corrections() if c["origine"].startswith("remarque ")}
+    out, page = [], ""
+    while True:
+        with urllib.request.urlopen(url + ("&pageToken=" + urllib.parse.quote(page) if page else ""), timeout=60) as r:
+            d = json.load(r)
+        for x in d.get("documents", []):
+            i = x["name"].rsplit("/", 1)[1]
+            if i not in faites:
+                out.append({"id": i, **{c: valeur(v) for c, v in x["fields"].items() if c != "avis"}})
+        page = d.get("nextPageToken", "")
+        if not page:
+            return sorted(out, key=lambda x: x["ts"])
+
+
+def ecarter(ident):
+    if not re.fullmatch(r"[a-z0-9]{8,40}", ident):
+        raise Refus("identifiant de remarque inattendu")
+    l = vues()
+    if ident not in l:
+        l.append(ident)
+    with open(VUES + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(l, f)
+    os.replace(VUES + ".tmp", VUES)
 
 
 def parties(d):
@@ -168,6 +211,8 @@ def valider(p, l=None):
     accord = str(p.get("accord_nathan") or "")
     if endroits[0] == "hal" and not accord:
         raise Refus("halakha : il faut l'accord de Nathan")
+    if p.get("par") and not re.fullmatch(r"[A-Za-z0-9]{1,128}", str(p["par"])):
+        raise Refus("« par » doit être le numéro de compte (uid) de la remarque")
     # forme
     ouvertes = []
     for f, nom, reste in re.findall(r"<(/?)([a-zA-Z0-9]*)([^>]*)>?", apres):
@@ -219,7 +264,7 @@ def appliquer(p):
     ident = "c%d" % (1 + max([int(c["id"][1:]) for c in l] or [0]))
     l.append({"id": ident, "k": p["k"], "avant": p["avant"], "apres": p["apres"], "pourquoi": p["pourquoi"],
               "source": {"ref": p["source"].get("ref", ""), "citation": p["source"]["citation"]},
-              "origine": str(p["origine"])[:80], "ts": ts, "etat": "active"})
+              "origine": str(p["origine"])[:80], **({"par": p["par"]} if p.get("par") else {}), "ts": ts, "etat": "active"})
     ecrire(l)
     print("correction", ident, "inscrite sur", p["k"])
 
@@ -257,6 +302,10 @@ def main(a):
         annuler(a[1], a[2])
     elif a == ["journal"]:
         journal()
+    elif a == ["remarques"]:
+        print(json.dumps(remarques(), ensure_ascii=False, indent=1))
+    elif len(a) == 2 and a[0] == "ecarter":
+        ecarter(a[1])
     else:
         sys.exit(__doc__)
 
