@@ -68,19 +68,29 @@ function posSave(){
   Object.keys(pos).sort(function(x,y){return pos[y].t-pos[x].t}).slice(100).forEach(function(k){delete pos[k]});
   store.set("pos",pos)}
 /* le bouton marque-page s’efface sous le texte, pour ne pas couvrir « Daf suivant » */
-function mkSee(){var a=$("article");["#bMk"].forEach(function(s){var b=$(s);if(b&&a)b.classList.toggle("off",a.getBoundingClientRect().bottom<window.innerHeight-70)})}
-/* Sélection : on touche d’abord « Mieux comprendre » ou « Garder », puis on sélectionne le passage voulu */
+function mkSee(){var a=$("article");["#bMk","#bSel"].forEach(function(s){var b=$(s);if(b&&a)b.classList.toggle("off",a.getBoundingClientRect().bottom<window.innerHeight-70)})}
+/* Choisir un passage : on touche ✍️ (ou « Choisir un passage » dans Mieux comprendre), on sélectionne, puis un menu propose Mieux comprendre / Garder / Proposer une correction. Sans ✍️, sélectionner n’affiche rien. */
 var SELM=null;
-function selOff(){SELM=null;document.querySelectorAll(".aib.on,[data-pk].on2").forEach(function(b){b.classList.remove("on","on2")});var x=$("#selbar");if(x)x.remove()}
-function selOn(o,btn){selOff();SELM=o;btn.classList.add(o.act==="pk"?"on2":"on");
+function selOff(){SELM=null;var b=$("#bSel");if(b)b.classList.remove("on");["#selbar","#selmenu"].forEach(function(s){var x=$(s);if(x)x.remove()})}
+function selStart(){if(!PKCTX)return;selOff();SELM={ctx:PKCTX};var b=$("#bSel");if(b)b.classList.add("on");
   var bar=document.createElement("div");bar.id="selbar";bar.className="selbar";
-  bar.innerHTML='<p>'+(o.act==="pk"?"Sélectionne le passage à garder.":"Sélectionne le passage à mieux comprendre.")+'</p><div><button type="button" class="btn" id="selall">Toute cette partie</button><button type="button" class="btn alt" id="selno">Annuler</button></div>';
-  document.body.appendChild(bar);$("#selno").onclick=selOff;$("#selall").onclick=function(){var f=o.all;selOff();f()}}
-function selDo(){if(!SELM)return;var se=window.getSelection(),t=se?String(se).trim():"";if(t.length<8||!se.rangeCount)return;
-  var c=se.getRangeAt(0).commonAncestorContainer,art=main.querySelector("article");if(!art||!art.contains(c))return;
-  var el=c.nodeType===1?c:c.parentNode,sx=el&&el.closest?el.closest("article section[id^='s']"):null,o=SELM;selOff();o.go(t,sx?+sx.id.slice(1):o.i);try{se.removeAllRanges()}catch(e){}}
+  bar.innerHTML='<p>Sélectionne le passage.</p><div><button type="button" class="btn alt" id="selno">Annuler</button></div>';
+  document.body.appendChild(bar);$("#selno").onclick=selOff}
+function selDo(){if(!SELM||$("#selmenu"))return;var se=window.getSelection(),t=se?String(se).trim():"";if(t.length<8||!se.rangeCount)return;
+  var rg=se.getRangeAt(0),c=rg.commonAncestorContainer,art=main.querySelector("article");if(!art||!art.contains(c))return;
+  var el=c.nodeType===1?c:c.parentNode,sx=el&&el.closest?el.closest("article section[id^='s']"):null,si=sx?+sx.id.slice(1):null,ctx=SELM.ctx,m=ctx.m,n=ctx.n,d=ctx.d;
+  var ti=si!=null&&d.secs[si]?plain(d.secs[si][0]).replace(/^\d+\.\s*/,""):"Passage",it=corItem(rg.startContainer);
+  var bar=$("#selbar");if(bar)bar.remove();
+  var mn=document.createElement("div");mn.id="selmenu";mn.className="selmenu";
+  mn.innerHTML='<button type="button" class="btn" id="sm1">✦ Mieux comprendre</button><button type="button" class="btn alt" id="sm2">☆ Garder</button><button type="button" class="btn alt" id="sm3">✎ Proposer une correction</button><button type="button" class="btn alt" id="sm4" aria-label="Annuler">✕</button>';
+  mn.onmousedown=function(e){e.preventDefault()};
+  var r=rg.getBoundingClientRect();mn.style.top=(window.scrollY+r.bottom+10)+"px";document.body.appendChild(mn);
+  $("#sm1").onclick=function(){selOff();aiOpen(m,n,d,{part:t.slice(0,3000),ti:ti,q:"Explique-moi plus clairement ce passage, en le replaçant dans le raisonnement de cette partie du daf.",label:"Passage : « "+(t.length>80?t.slice(0,80)+"…":t)+" »",share:true})};
+  $("#sm2").onclick=function(){selOff();pkEdit({slug:m.slug,n:n,sec:si,sel:1,title:ti,paras:[esc(t.slice(0,4000))]},true)};
+  $("#sm3").onclick=function(){selOff();corOpen(m,n,{t:t,item:it.indexOf(t.slice(0,40))>=0?it:""})};
+  $("#sm4").onclick=selOff}
 document.addEventListener("selectionchange",function(){if(!SELM)return;clearTimeout(selDo.t);selDo.t=setTimeout(selDo,1300)});
-["mouseup","touchend"].forEach(function(ev){document.addEventListener(ev,function(){if(SELM){clearTimeout(selDo.t);selDo.t=setTimeout(selDo,ev==="touchend"?900:150)}})});
+["mouseup","touchend"].forEach(function(ev){document.addEventListener(ev,function(e){if(SELM&&!(e.target.closest&&e.target.closest("#selmenu,#selbar"))){clearTimeout(selDo.t);selDo.t=setTimeout(selDo,ev==="touchend"?900:150)}})});
 window.addEventListener("hashchange",selOff);
 window.addEventListener("scroll",mkSee,{passive:true});
 function posLeave(){posSave();if(CUR){clearTimeout(CUR.tm);CUR=null}var t=$(".postoast");if(t)t.remove();mkPick(false)}
@@ -220,10 +230,10 @@ function viewDaf(m,n){
       '<div class="actions dafact"><button class="btn alt" id="bShare" type="button">Partager ce daf</button><button class="btn alt lis" type="button" data-lis="1">🔊 Écouter la synthèse</button>'+(C.pwa?'<button class="btn alt" id="bPrint" type="button">Imprimer ou PDF</button>':"")+'<button class="btn alt" id="bFix" type="button">Proposer une correction</button><a class="btn alt" href="'+sefUrl(m.slug,n)+'" target="_blank" rel="noopener">Texte de la Guemara ↗</a></div>'+
       '<p class="jesuis"><a href="#jesuis-'+m.slug+"-"+n+'">J’en suis à ce daf : marquer tous les dapim d’avant comme étudiés</a></p>'+
       '<div class="aiask" id="aiask" hidden><h2>Une question sur ce daf ?</h2><p>Pose ta question, ou touche « ✦ Mieux comprendre » à la fin d’une partie puis sélectionne le passage : l’IA te l’explique plus simplement, avec des exemples.</p><div class="airow"><input id="aiq" type="text" aria-label="Ta question" placeholder="Ex. : pourquoi Rabbi Akiva dit cela ?"><button class="btn" id="aigo" type="button">Demander</button></div></div><section class="daffull" id="daffull" hidden></section><section class="qa" id="qa" hidden></section>'+
-      '<p class="note">Synthèse de la Guemara pour la lecture. Elle ne remplace pas le texte original, ni un rav pour la halakha pratique.</p><button id="bMk" class="mkb" type="button">🔖</button>');
+      '<p class="note">Synthèse de la Guemara pour la lecture. Elle ne remplace pas le texte original, ni un rav pour la halakha pratique.</p><button id="bMk" class="mkb" type="button">🔖</button><button id="bSel" class="mkb selb" type="button" aria-label="Choisir un passage" title="Choisir un passage">✍️</button>');
     main.querySelectorAll("[data-go]").forEach(function(a){a.onclick=function(e){e.preventDefault();var t=document.getElementById(a.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})}});
     if(DEB)DEB.terms([$(".plan"),$("article")],d.gloss);
-    $("#bMk").onclick=mkButton;
+    $("#bMk").onclick=mkButton;$("#bSel").onclick=function(){if(SELM)selOff();else selStart()};
     $("#bFix").onclick=function(){fixModal(m,n)};
     aiSetup(m,n,d);
     lisSetup(m,n,d);
@@ -296,7 +306,7 @@ function hzDue(){var end=startOfToday()+864e5;return hzList().filter(function(x)
 function aiSetup(m,n,d){
   var zone=$("#daffull");
   caps().then(function(){
-    main.querySelectorAll(".aib").forEach(function(b){b.hidden=false;b.onclick=function(){var i=+b.dataset.ai;if(SELM&&SELM.act==="ai"&&SELM.i===i){selOff();return}selOn({act:"ai",i:i,all:function(){aiChoice(m,n,d,i)},go:function(t){aiOpen(m,n,d,{q:"Explique-moi plus clairement ce passage, en le replaçant dans le raisonnement du daf : « "+t.slice(0,1500)+" »",label:"Passage : « "+(t.length>80?t.slice(0,80)+"…":t)+" »",share:true})}},b)}});
+    main.querySelectorAll(".aib").forEach(function(b){b.hidden=false;b.onclick=function(){aiChoice(m,n,d,+b.dataset.ai)}});
     var box=$("#aiask");box.hidden=false;
     var go=function(){var q=$("#aiq").value.trim();if(!q){$("#aiq").focus();return}aiOpen(m,n,d,{q:q,label:q,share:true});$("#aiq").value=""};
     $("#aigo").onclick=go;$("#aiq").onkeydown=function(e){if(e.key==="Enter")go()};
@@ -319,15 +329,18 @@ var ART="https://claude.ai/artifact/KpGoHQ1b7ayRuh1LUzRj24";
 /* Deux niveaux : explication simple, ou suguia complète d'après le texte de la Guemara. Toujours sur le compte Claude du lecteur. */
 function secText(sec){return plain(sec[1].map(function(x){return typeof x==="string"?x:(x[0]==="box"?x[1]:x.join(" ; "))}).join("\n"))}
 function aiChoice(m,n,d,i){var sec=d.secs[i],ti=plain(sec[0]).replace(/^\d+\.\s*/,"");
-  modal('<h3 class="aih">✦ Mieux comprendre</h3><p class="aisub">'+esc(ti)+'</p><div class="aich"><button type="button" id="c1"><b>Explication simple</b><span>Les mêmes idées, dites plus clairement, avec un exemple.</span></button><button type="button" id="c2"><b>Suguia complète</b><span>Toute la discussion, étape par étape, d’après le texte de la Guemara et Rachi, sans rien sauter.</span></button></div><p class="ainote">L’IA répond avec ton propre compte Claude, gratuit ou payant.</p><div class="mrow"><button class="btn alt" id="mx" type="button">Fermer</button></div>');
+  modal('<h3 class="aih">✦ Mieux comprendre</h3><p class="aisub">'+esc(ti)+'</p><div class="aich"><button type="button" id="c1"><b>Explication simple</b><span>Les mêmes idées, dites plus clairement, avec un exemple.</span></button><button type="button" id="c2"><b>Suguia complète</b><span>Toute la discussion, étape par étape, d’après le texte de la Guemara et Rachi, sans rien sauter.</span></button><button type="button" id="c3"><b>Choisir un passage</b><span>Sélectionne seulement les lignes que tu veux comprendre.</span></button></div><p class="ainote">L’IA répond avec ton propre compte Claude, gratuit ou payant.</p><div class="mrow"><button class="btn alt" id="mx" type="button">Fermer</button></div>');
   $("#mx").onclick=closeModal;
-  $("#c1").onclick=function(){aiOpen(m,n,d,{q:"Explique-moi plus clairement et plus en détail cette partie du daf : « "+plain(sec[0])+" ».\n\nTexte de cette partie :\n"+secText(sec),label:"Mieux comprendre : "+ti,cache:"expl/"+K(m,n)+"-s"+i})};
+  $("#c3").onclick=function(){closeModal();selStart()};
+  $("#c1").onclick=function(){aiOpen(m,n,d,{part:secText(sec),ti:ti,q:"Explique-moi plus clairement et plus en détail cette partie du daf.",label:"Mieux comprendre : "+ti,cache:"expl/"+K(m,n)+"-s"+i})};
   $("#c2").onclick=function(){var tok={};aiChoice.t=tok;
     modal('<h3 class="aih">✦ Suguia complète</h3><p>Chargement du texte de la Guemara…</p><div class="mrow"><button class="btn alt" id="mx" type="button">Fermer</button></div>');$("#mx").onclick=function(){aiChoice.t=null;closeModal()};
     window.SUGUIA.prompt(m,n,ti,secText(sec)).then(function(p){if(aiChoice.t!==tok||$("#modal").hidden)return;aiOpen(m,n,d,{full:p,q:"Suguia complète : "+ti+"\n"+secText(sec),label:"Suguia complète : "+ti,cache:"expl/"+K(m,n)+"-s"+i+"-full"})},
       function(){if(aiChoice.t!==tok||$("#modal").hidden)return;modal('<h3 class="aih">✦ Suguia complète</h3><p>Le texte de la Guemara n’a pas pu être chargé. Vérifie ta connexion, puis réessaie.</p><div class="mrow"><button class="btn" id="mr" type="button">Réessayer</button><button class="btn alt" id="mx" type="button">Fermer</button></div>');$("#mx").onclick=closeModal;$("#mr").onclick=function(){aiChoice(m,n,d,i);$("#c2").click()}})}}
 /* Le lecteur pose la demande dans son propre Claude : on copie, il colle. Aucun mot de passe ni clé ne passe par le site. */
-function handoff(m,n,o,txt){var ref=m.name+" "+n,go="https://claude.ai/new?q="+encodeURIComponent((o.full?"Écris la suguia complète de ":"Aide-moi à comprendre ")+ref+", en suivant les instructions du texte que je colle ici :\n\n");
+function handoff(m,n,o,txt){var u="https://claude.ai/new?q="+encodeURIComponent(txt);if(u.length<=14000){var w=null;try{w=window.open(u,"_blank","noopener")}catch(e){}if(w||!/iPhone|iPad|Android/.test(navigator.userAgent)){var t=document.createElement("div");t.className="pktoast";t.textContent="Claude s’ouvre avec ta demande. Il ne reste qu’à l’envoyer.";document.body.appendChild(t);setTimeout(function(){t.remove()},3500);if(w)return}
+    modal('<h3 class="aih">✦ '+esc(o.label)+'</h3><p class="aisub">Ta demande est prête. La réponse s’écrit dans ton propre compte Claude.</p><div class="mrow"><a class="btn" href="'+esc(u)+'" target="_blank" rel="noopener" id="hgo">Ouvrir dans Claude ↗</a><button class="btn alt" id="mx" type="button">Fermer</button></div>');$("#mx").onclick=closeModal;$("#hgo").onclick=function(){setTimeout(closeModal,300)};return}
+  var ref=m.name+" "+n,go="https://claude.ai/new?q="+encodeURIComponent((o.full?"Écris la suguia complète de ":"Aide-moi à comprendre ")+ref+", en suivant les instructions du texte que je colle ici :\n\n");
   modal('<h3 class="aih">✦ '+esc(o.label)+'</h3><p class="aisub">Ta demande est prête'+(o.full?", avec le texte de la Guemara":"")+'. La réponse s’écrit dans ton propre compte Claude. Si tu n’en as pas, tu peux en créer un gratuitement.</p><ol class="hstep"><li><button class="btn" id="hc" type="button">Copier la demande</button></li><li><a class="btn alt" id="hg" href="'+esc(go)+'" target="_blank" rel="noopener">Ouvrir Claude ↗</a></li><li>Dans Claude, <b>colle</b> puis envoie.'+(o.full?" Si la réponse finit par « À SUIVRE », écris « continue ».":"")+'</li></ol><p id="hm" class="ainote" role="status"></p><details class="hsee"><summary>Voir la demande</summary><textarea id="ht" readonly rows="6"></textarea></details><p class="ainote">L’IA peut se tromper. Pour la halakha pratique, consulte un rav.</p><div class="mrow"><button class="btn alt" id="mx" type="button">Fermer</button></div>');
   $("#ht").value=txt;$("#mx").onclick=closeModal;
   function ok(){$("#hm").textContent="Demande copiée. Ouvre maintenant Claude.";$("#hc").textContent="Copié ✓";$("#hc").className="btn alt";$("#hg").className="btn"}
@@ -335,6 +348,7 @@ function handoff(m,n,o,txt){var ref=m.name+" "+n,go="https://claude.ai/new?q="+e
   $("#hc").onclick=function(){try{navigator.clipboard.writeText(txt).then(ok,ko)}catch(e){ko()}}}
 function aiOpen(m,n,d,o){
   var ctx=AIRULES+"\n\nVoici la synthèse en français du daf "+n+" du traité "+m.name+" (Talmud de Babylone) :\n<<<\n"+dafText(d)+"\n>>>\n\n";
+  if(o.part)ctx=AIRULES+"\n\nVoici une partie (« "+(o.ti||"")+" ») de la synthèse en français du daf "+n+" du traité "+m.name+" (Talmud de Babylone) :\n<<<\n"+o.part+"\n>>>\n\n";
   if(o.full)ctx=o.full;
   var turns=[{role:"user",content:o.full?ctx:ctx+"Demande du lecteur : "+o.q}],ctl=null,first=true,acc=[];
   function hand(){handoff(m,n,o,turns[0].content)}
@@ -649,8 +663,7 @@ function pkSetup(m,n,d){
   main.querySelectorAll("[data-pk]").forEach(function(b){b.onclick=function(){var i=+b.dataset.pk,sec=d.secs[i];
     var ex=pks.filter(function(p){return p.slug===m.slug&&p.n===n&&p.sec===i&&!p.sel})[0];
     if(ex)return pkEdit(ex);
-    if(SELM&&SELM.act==="pk"&&SELM.i===i){selOff();return}
-    selOn({act:"pk",i:i,all:function(){pkEdit({slug:m.slug,n:n,sec:i,title:plain(sec[0]).replace(/^\d+\.\s*/,""),paras:pkParas(sec)},true)},go:function(t,si){var ti=si!=null&&d.secs[si]?plain(d.secs[si][0]).replace(/^\d+\.\s*/,""):"Passage";pkEdit({slug:m.slug,n:n,sec:si,sel:1,title:ti,paras:[esc(t.slice(0,4000))]},true)}},b)}});
+    pkEdit({slug:m.slug,n:n,sec:i,title:plain(sec[0]).replace(/^\d+\.\s*/,""),paras:pkParas(sec)},true)}});
   if(PKGO!=null){var g=document.getElementById("s"+PKGO);PKGO=null;if(g){setTimeout(function(){g.scrollIntoView({behavior:"smooth",block:"start"});g.classList.add("pkflash");setTimeout(function(){g.classList.remove("pkflash")},2200)},120)}}
 }
 function pkSelPick(){
